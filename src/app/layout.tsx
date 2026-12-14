@@ -51,7 +51,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es-MX" className={`${playfair.variable} ${dmSans.variable}`}>
-      <body className="min-h-screen bg-white font-sans text-ink-900">
+      <body className="min-h-screen bg-white pt-[109px] font-sans text-ink-900">
         <JsonLd data={buildSitewideGraph()} />
         <a className="skip-link" href="#main-content">
           Ir al contenido principal

@@ -6,11 +6,12 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BrandLockup } from "@/components/BrandLockup";
+import { SedeSelect } from "@/components/SedeSelect";
 import { NavDisclosure } from "@/components/NavDisclosure";
 import { UtilityBar } from "@/components/UtilityBar";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { bookingHref, navLinks, serviciosNavItems } from "@/data/mockData";
+import { bookingHref, clinicInfo, navLinks, serviciosNavItems } from "@/data/mockData";
 import { cn, shouldRestoreFocus } from "@/lib/utils";
 
 export interface NavbarProps {
@@ -85,7 +86,7 @@ export function Navbar({ className }: NavbarProps) {
   }, [open, drawerId]);
 
   return (
-    <header className={cn("sticky top-0 z-40", className)}>
+    <header className={cn("fixed inset-x-0 top-0 z-40", className)}>
       <UtilityBar />
 
       <div className="glass-nav">
@@ -94,7 +95,7 @@ export function Navbar({ className }: NavbarProps) {
             <BrandLockup size="nav" />
           </a>
 
-          <nav aria-label="Principal" className="hidden items-center gap-6 xl:flex">
+          <nav aria-label="Principal" className="hidden items-center gap-4 lg:flex">
             {navLinks.map((link) =>
               link.id === "servicios" ? (
                 <NavDisclosure
@@ -120,14 +121,21 @@ export function Navbar({ className }: NavbarProps) {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
+            <SedeSelect id="sede-header" className="hidden lg:flex" />
+            <a
+              href={`tel:${clinicInfo.phoneTel}`}
+              className="hidden min-h-11 items-center whitespace-nowrap text-sm font-semibold min-[1200px]:inline-flex"
+            >
+              {clinicInfo.phoneDisplay}
+            </a>
             <ButtonLink href={agendarHref} variant="primary" size="sm" className="whitespace-nowrap">
-              Agendar
+              Agendar cita
             </ButtonLink>
             <Button
               ref={menuButtonRef}
               variant="ghost"
               size="sm"
-              className="!h-11 !w-11 shrink-0 !px-0 xl:hidden"
+              className="!h-11 !w-11 shrink-0 !px-0 lg:hidden"
               aria-expanded={open}
               aria-controls={drawerId}
               onClick={() => setOpen(true)}
@@ -141,7 +149,7 @@ export function Navbar({ className }: NavbarProps) {
 
       <AnimatePresence>
         {open ? (
-          <div ref={layerRef} className="fixed inset-0 z-50 xl:hidden">
+          <div ref={layerRef} className="fixed inset-0 z-50 lg:hidden">
             <motion.button
               type="button"
               aria-label="Cerrar menú"
@@ -175,6 +183,7 @@ export function Navbar({ className }: NavbarProps) {
                   <span className="sr-only">Cerrar menú</span>
                 </Button>
               </div>
+              <SedeSelect id="sede-menu" className="mb-4" />
               <nav aria-label="Navegación móvil" className="flex flex-col gap-4">
                 {navLinks.map((link) =>
                   link.id === "servicios" ? (
