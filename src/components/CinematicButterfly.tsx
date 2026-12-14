@@ -155,9 +155,8 @@ export function CinematicButterfly({ targetRef, onSettled }: CinematicButterflyP
     };
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const desktop = window.matchMedia("(min-width: 1024px)").matches;
 
-    if (reduced || !desktop || readSeen()) {
+    if (reduced || readSeen()) {
       settle();
       return;
     }
