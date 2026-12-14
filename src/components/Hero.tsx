@@ -54,7 +54,7 @@ export function Hero() {
           >
             Atrévete a <em className="italic text-lime-500">Sonreír</em>
           </h1>
-          <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-white/85">{heroSubhead}</p>
+          <p className="mt-5 max-w-[40rem] text-[17px] leading-relaxed text-white/85">{heroSubhead}</p>
           <div className="mt-7 flex flex-col gap-3 max-[480px]:[&_a]:w-full max-[480px]:[&_button]:w-full min-[481px]:flex-row">
             <Button variant="primary" size="lg" onClick={() => scrollToId("booking")}>
               Agendar cita
@@ -71,7 +71,7 @@ export function Hero() {
               {SEDES[locationId].whatsappCta}
             </a>
           </div>
-          <p className="mt-4 max-w-[60ch] text-sm text-white/70">{clinicHoursLabel}</p>
+          <p className="mt-4 max-w-[36rem] text-sm text-white/70">{clinicHoursLabel}</p>
         </div>
         <div className="flex justify-center">
           <div id="hero-butterfly" className="butterfly-stage">
