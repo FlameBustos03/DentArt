@@ -39,6 +39,8 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   /* CookieBanner writes the measured height while the notice is open, then 0px. */
   --cookie-banner-offset: 0px;
+  /* 56px FAB + 16px gap. Set on small screens, where the chips are fixed. */
+  --fab-scroll-clearance: 0px;
 }
 
 @media (min-width: 768px) {
@@ -50,12 +52,20 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-offset);
-  scroll-padding-bottom: var(--cookie-banner-offset, 0px);
+  /* Mobile FABs are 56px with a 16px gap and sit above the cookie banner.
+     The extra 72px lets a focused footer link clear both chips. */
+  scroll-padding-bottom: calc(var(--cookie-banner-offset, 0px) + var(--fab-scroll-clearance, 0px));
 }
 
 body {
   @apply bg-white text-ink-900 antialiased;
-  padding-bottom: var(--cookie-banner-offset, 0px);
+  padding-bottom: calc(var(--cookie-banner-offset, 0px) + var(--fab-scroll-clearance, 0px));
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fab-scroll-clearance: 72px;
+  }
 }
 
 ::selection {
@@ -161,12 +171,15 @@ body {
 .skip-link {
   position: absolute;
   left: 1rem;
-  top: -3rem;
+  top: -4rem;
   z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   border-radius: 999px;
   background: #000000;
   color: #ffffff;
-  padding: 0.6rem 1rem;
+  padding: 0 1rem;
   font-size: 0.875rem;
 }
 

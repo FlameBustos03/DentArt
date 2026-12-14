@@ -38,7 +38,11 @@ function sideFor(box: THREE.Box3): WingSide {
 function buildButterfly(svg: { paths: Parameters<typeof SVGLoader.createShapes>[0][] }) {
   const material = new THREE.MeshStandardMaterial({
     color: BRAND,
-    roughness: 0.45,
+    emissive: new THREE.Color(BRAND),
+    // Lit standard materials render darker than the flat PNG. Emissive lifts
+    // the wings back to #86C30E without blowing out the bevel.
+    emissiveIntensity: 0.45,
+    roughness: 0.55,
     metalness: 0,
   });
   const model = new THREE.Group();
@@ -89,7 +93,10 @@ function buildButterfly(svg: { paths: Parameters<typeof SVGLoader.createShapes>[
   const bounds = new THREE.Box3().setFromObject(fitted);
   model.position.sub(bounds.getCenter(new THREE.Vector3()));
   const size = bounds.getSize(new THREE.Vector3());
-  fitted.scale.setScalar((VIEW_HALF * 1.28) / Math.max(size.x, size.y, 0.001));
+  // 1.74 puts the longer axis at 87% of the view, inside the static PNG's
+  // 6% transparent margin. The flight clamp still uses the flyer's box,
+  // so the wings stay inside the circle.
+  fitted.scale.setScalar((VIEW_HALF * 1.74) / Math.max(size.x, size.y, 0.001));
 
   return { object: fitted, wings };
 }
@@ -142,6 +149,8 @@ export function ButterflyScene({ pointerRef, visible, awake }: HeroSceneProps) {
         camera={{ position: [0, 0, CAMERA_Z], fov: CAMERA_FOV }}
         onCreated={({ gl }) => {
           gl.setClearColor(0x000000, 0);
+          gl.toneMapping = THREE.NoToneMapping;
+          gl.outputColorSpace = THREE.SRGBColorSpace;
         }}
       >
         <ambientLight intensity={0.92} />
