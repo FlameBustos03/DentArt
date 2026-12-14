@@ -6,12 +6,12 @@ export const nosotrosCopy = {
   metaDescription:
     "Conoce la historia de Dent Art: más de 16 años de atención dental cercana en Poza Rica y Villahermosa.",
   eyebrow: "Nosotros",
-  h1: "Más de 16 años acompañando sonrisas",
-  lead: "Dent Art nació con una idea simple: que cada persona se sienta escuchada, segura y bien cuidada al sentarse en el sillón dental.",
+  h1: "Más de 16 años en Poza Rica y Villahermosa",
+  lead: "Dent Art nació para que cada persona se sienta escuchada y segura al sentarse en el sillón dental.",
   historiaH2: "Nuestra historia",
   historiaBody: [
-    "Empezamos en Poza Rica, Veracruz, con un consultorio pensado para familias. Con el tiempo sumamos capacidad clínica — hoy contamos con dos unidades dentales y equipo de rayos X individual y panorámico en esa sede — y abrimos nuestra segunda sede en Villahermosa, Tabasco, para acercar la misma atención a más personas.",
-    "Hoy seguimos con el mismo compromiso: criterio clínico, trato cercano y planes claros, sin promesas vacías.",
+    "Empezamos en Poza Rica, Veracruz, con un consultorio pensado para familias. Hoy esa sede tiene dos unidades dentales y equipo de rayos X individual y panorámico.",
+    "Hace cerca de un año abrimos la sede de Villahermosa, Tabasco, para atender a más pacientes con el mismo trato: una valoración clara, opciones explicadas y decisiones tuyas.",
   ],
   sedesH2: "Dos sedes, un mismo cuidado",
   sedes: [
@@ -21,7 +21,7 @@ export const nosotrosCopy = {
     },
     {
       city: "Villahermosa",
-      detail: "Ermitaño 9, mz 22, Valle del Jaguar · Solo Dra. Claudia Solís · ~1 año · láser terapéutico · servicios completos",
+      detail: "Ermitaño 9, mz 22, Valle del Jaguar · 1 unidad dental · Láser terapéutico. Lista de servicios: pendiente de confirmar",
     },
   ],
   clinicianH2: "Quién te atiende",
@@ -37,8 +37,8 @@ export const serviciosCopy = {
   metaDescription:
     "Estética, odontología general, prótesis, ortodoncia y láser en Dent Art. Poza Rica y Villahermosa.",
   eyebrow: "Servicios",
-  h1: "Tratamientos pensados para ti",
-  lead: "Desde limpiezas preventivas hasta diseño de sonrisa y rehabilitación. Te explicamos opciones claras, sin promesas vacías.",
+  h1: "Tratamientos para cada etapa de tu salud bucal",
+  lead: "Desde una limpieza preventiva hasta diseño de sonrisa y rehabilitación. Antes de cualquier tratamiento hacemos una valoración y te explicamos las opciones, sus cuidados y sus límites.",
   jumpLabel: "En esta página",
   footPrompt: "¿Dudas sobre un tratamiento?",
   footCta: { label: "Agendar", href: BOOKING_HREF } satisfies PageCta,

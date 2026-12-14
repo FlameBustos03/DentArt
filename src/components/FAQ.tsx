@@ -10,7 +10,7 @@ export function FAQ() {
         <Reveal>
           <p className="type-eyebrow">Preguntas frecuentes</p>
           <h2 id="faq-heading" className="type-section mt-3">
-            Cinco respuestas claras
+            Respuestas claras
           </h2>
           <p className="type-body mt-4 max-w-2xl">
             Horarios, urgencias, seguros aceptados y el alcance del láser —en tono clínico, sin
