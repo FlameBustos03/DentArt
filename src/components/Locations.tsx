@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { useClinicLocation } from "@/components/LocationProvider";
 import { LocationSwitch } from "@/components/LocationSwitch";
@@ -12,7 +12,15 @@ import { cn } from "@/lib/utils";
 
 export function SedeMap({ location }: { location: ClinicLocation }) {
   const [loaded, setLoaded] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(location.mapQuery)}&z=15&hl=es&output=embed`;
+
+  useEffect(() => {
+    if (!loaded) {
+      return;
+    }
+    frameRef.current?.focus();
+  }, [loaded]);
 
   return (
     <div className="mt-5">
@@ -20,8 +28,10 @@ export function SedeMap({ location }: { location: ClinicLocation }) {
       <div className="sede-map relative mt-2 h-56 rounded-2xl border border-black/10 bg-mist">
         {loaded ? (
           <iframe
+            ref={frameRef}
             title={location.mapTitle}
             src={mapSrc}
+            tabIndex={-1}
             loading="lazy"
             referrerPolicy="strict-origin-when-cross-origin"
             sandbox="allow-scripts allow-same-origin"
