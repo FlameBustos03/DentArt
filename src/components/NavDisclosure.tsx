@@ -135,8 +135,9 @@ export function NavDisclosure({
         className={cn(
           "inline-flex items-center gap-1 text-ink-900 transition-colors hover:text-lime-800",
           variant === "desktop" &&
-            "text-sm tracking-wide underline-offset-4 hover:underline",
-          variant === "mobile" && "w-full justify-between border-b border-black/10 pb-3 font-serif text-2xl",
+            "min-h-6 text-sm tracking-wide underline-offset-4 hover:underline",
+          variant === "mobile" &&
+            "min-h-11 w-full justify-between border-b border-black/10 pb-3 font-serif text-2xl",
           active && "text-lime-800",
         )}
         aria-expanded={open}

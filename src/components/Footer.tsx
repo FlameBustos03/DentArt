@@ -25,19 +25,19 @@ export function Footer() {
           <ul className="mt-6 space-y-3 text-sm">
             <li className="flex items-start gap-2">
               <Phone className="mt-0.5 h-4 w-4 text-lime-500" aria-hidden="true" />
-              <a href={`tel:${clinicInfo.phoneTel}`} className="text-link-dark">
+              <a href={`tel:${clinicInfo.phoneTel}`} className="text-link-dark inline-flex min-h-11 items-center md:min-h-6">
                 {clinicInfo.phoneDisplay}
               </a>
             </li>
             <li className="flex items-start gap-2">
               <MessageCircle className="mt-0.5 h-4 w-4 text-lime-500" aria-hidden="true" />
-              <a href={whatsappHref} className="text-link-dark" target="_blank" rel="noreferrer">
+              <a href={whatsappHref} className="text-link-dark inline-flex min-h-11 items-center md:min-h-6" target="_blank" rel="noreferrer">
                 WhatsApp {clinicInfo.phoneDisplay}
               </a>
             </li>
             <li className="flex items-start gap-2">
               <Mail className="mt-0.5 h-4 w-4 text-lime-500" aria-hidden="true" />
-              <a href={`mailto:${clinicInfo.email}`} className="text-link-dark">
+              <a href={`mailto:${clinicInfo.email}`} className="text-link-dark inline-flex min-h-11 items-center md:min-h-6">
                 {clinicInfo.email}
               </a>
             </li>
@@ -110,11 +110,11 @@ export function Footer() {
             <span>{medicalDisclaimer}</span>
           </p>
           <p>
-            <a href={`tel:${clinicInfo.phoneTel}`} className="text-link-dark">
+            <a href={`tel:${clinicInfo.phoneTel}`} className="text-link-dark inline-flex min-h-11 items-center md:min-h-6">
               {clinicInfo.phoneDisplay}
             </a>
             {" · "}
-            <a href={`mailto:${clinicInfo.email}`} className="text-link-dark">
+            <a href={`mailto:${clinicInfo.email}`} className="text-link-dark inline-flex min-h-11 items-center md:min-h-6">
               {clinicInfo.email}
             </a>
           </p>
