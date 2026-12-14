@@ -25,7 +25,7 @@ export interface BookingConsentProps {
   acceptHealth: boolean;
   acceptMarketing: boolean;
   noticeOpen: boolean;
-  noticeButtonRef: RefObject<HTMLButtonElement>;
+  noticeButtonRef: RefObject<HTMLButtonElement | null>;
   onAcceptPrivacy: (value: boolean) => void;
   onAcceptHealth: (value: boolean) => void;
   onAcceptMarketing: (value: boolean) => void;
