@@ -297,22 +297,22 @@ export function BookingForm() {
       id="booking"
       tabIndex={-1}
       aria-labelledby="booking-heading"
-      className="bg-ink-900 py-16 text-white focus-visible:shadow-none focus-visible:outline-none md:py-20"
+      className="bg-white py-16 text-ink-900 focus-visible:shadow-none focus-visible:outline-none md:py-24"
     >
       <div className="section-x">
         <Reveal>
-          <p className="type-eyebrow-dark">Agenda</p>
-          <h2 id="booking-heading" className="type-section mt-3 text-white">
+          <p className="type-eyebrow">Agenda</p>
+          <h2 id="booking-heading" className="type-section mt-3">
             Agendar cita
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-[1.625rem] text-white/85">
+          <p className="type-body mt-4 max-w-2xl">
             Elige servicio, sede y horario preferido; tu solicitud se envía por WhatsApp y el
             consultorio confirma la disponibilidad. {clinicHoursLabel}. {clinicHoursNote}
           </p>
         </Reveal>
         <div className="mt-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-          <LocationSwitch tone="dark" className="max-w-full" />
-          <p className="min-w-0 break-words text-sm text-white/80">
+          <LocationSwitch tone="light" className="max-w-full" />
+          <p className="min-w-0 break-words text-sm text-black/70">
             {location.city} · {location.addressLines[0]}
           </p>
         </div>
@@ -327,10 +327,10 @@ export function BookingForm() {
                 className={cn(
                   "rounded-full border px-4 py-2",
                   current
-                    ? "border-lime-500 bg-lime-500 text-ink-900"
+                    ? "border-[#1B7A45] bg-[#1B7A45] text-white"
                     : value < step
-                      ? "border-lime-400/40 text-lime-400"
-                      : "border-white/20 text-white/70",
+                      ? "border-[#1B7A45]/40 text-[#1B7A45]"
+                      : "border-black/15 text-black/60",
                 )}
                 aria-current={current ? "step" : undefined}
               >

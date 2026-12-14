@@ -205,9 +205,9 @@ export function EmergencyFab() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-14 w-14 items-center justify-center gap-0 rounded-full bg-lime-500 text-sm uppercase tracking-[0.12em] text-ink-900 sm:w-auto sm:gap-2 sm:px-5"
+        className="inline-flex h-14 w-14 items-center justify-center gap-0 rounded-full bg-[#1B7A45] text-sm uppercase tracking-[0.12em] text-white ring-2 ring-white sm:w-auto sm:gap-2 sm:px-5"
       >
-        <Siren className="h-5 w-5 text-ink-900" aria-hidden="true" />
+        <Siren className="h-5 w-5 text-white" aria-hidden="true" />
         <span className="hidden sm:inline">Urgencia</span>
         <span className="sr-only sm:hidden">Abrir opciones de urgencia</span>
       </button>

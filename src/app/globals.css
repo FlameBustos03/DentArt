@@ -65,10 +65,97 @@ body {
 
 :focus-visible {
   outline: 2px solid #111111;
-  outline-offset: 3px;
+  outline-offset: 0;
   box-shadow:
     0 0 0 5px #ffffff,
     0 0 0 7px #2ecc71;
+}
+
+.butterfly-stage {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 220px;
+  overflow: hidden;
+  border-radius: 999px;
+  contain: paint;
+  isolation: isolate;
+}
+
+@media (min-width: 900px) {
+  .butterfly-stage {
+    max-width: 340px;
+  }
+}
+
+.butterfly-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(46, 204, 113, 0.3), transparent 64%);
+  animation: butterfly-halo 4.8s cubic-bezier(0.2, 0, 0, 1) infinite alternate;
+  pointer-events: none;
+}
+
+.butterfly-flutter {
+  animation: butterfly-flutter 5.2s cubic-bezier(0.2, 0, 0, 1) infinite alternate;
+}
+
+.butterfly-flap {
+  animation: butterfly-flap 2.4s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+
+@keyframes butterfly-flutter {
+  from {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(9px) rotate(3deg);
+  }
+}
+
+@keyframes butterfly-flap {
+  from {
+    transform: rotateY(-16deg);
+  }
+  to {
+    transform: rotateY(16deg);
+  }
+}
+
+@keyframes butterfly-halo {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .butterfly-stage::before,
+  .butterfly-flutter,
+  .butterfly-flap {
+    animation: none;
+  }
+}
+
+.band-ink .type-section,
+.band-ink h2,
+.band-ink h3 {
+  color: #fff;
+}
+
+.band-ink .type-body,
+.band-ink .type-caption,
+.band-ink .text-black\/70 {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.band-ink .type-eyebrow {
+  color: #2ecc71;
 }
 
 .skip-link {

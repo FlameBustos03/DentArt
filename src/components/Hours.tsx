@@ -55,12 +55,12 @@ export function Hours({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={cn("stack-surface bg-white py-16 md:py-20", className)}
+      className={cn("band-ink stack-surface bg-black py-16 text-white md:py-24", className)}
     >
       <div className="section-x">
         <Reveal>
-          <p className="type-eyebrow">Horarios</p>
-          <h2 id={headingId} className="type-section mt-3">
+          <p className="text-xs uppercase tracking-[0.2em] text-lime-500">Horarios</p>
+          <h2 id={headingId} className="type-section mt-3 text-white">
             {heading}
           </h2>
           {intro ? <p className="type-body mt-4 max-w-2xl">{intro}</p> : null}

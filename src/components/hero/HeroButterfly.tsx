@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ButterflyFallback } from "@/components/hero/ButterflyFallback";
 import { WebGLBoundary } from "@/components/hero/WebGLBoundary";
@@ -18,7 +19,22 @@ export interface HeroButterflyProps extends HeroSceneProps {
 
 export function HeroButterfly({ className, ...sceneProps }: HeroButterflyProps) {
   const mode = useHero3DEnabled();
-  const showCanvas = mode === "webgl";
+  const [idle, setIdle] = useState(false);
+  const showCanvas = mode === "webgl" && idle;
+
+  useEffect(() => {
+    const start = () => setIdle(true);
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (idleWindow.requestIdleCallback) {
+      const id = idleWindow.requestIdleCallback(start, { timeout: 1500 });
+      return () => idleWindow.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(start, 200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div

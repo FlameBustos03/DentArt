@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { brandButterflyFlat } from "@/lib/brandAssets";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
 
 export interface ButterflyFallbackProps {
@@ -10,6 +11,8 @@ export interface ButterflyFallbackProps {
 
 /** Static brand butterfly. Used while WebGL starts and when motion is reduced. */
 export function ButterflyFallback({ className }: ButterflyFallbackProps) {
+  const reducedMotion = usePrefersReducedMotion();
+
   return (
     <div
       className={cn("pointer-events-none relative h-full w-full", className)}
@@ -19,8 +22,9 @@ export function ButterflyFallback({ className }: ButterflyFallbackProps) {
         src={brandButterflyFlat}
         alt=""
         fill
-        className="object-contain"
-        sizes="208px"
+        loading="lazy"
+        className={cn("object-contain", !reducedMotion && "butterfly-flap")}
+        sizes="340px"
       />
     </div>
   );
