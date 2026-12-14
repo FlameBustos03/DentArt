@@ -18,16 +18,20 @@ function ClinicianRow({ member }: { member: TeamMember }) {
           />
         </div>
       ) : (
-        <div
-          className="flex h-20 w-16 shrink-0 items-center justify-center rounded-xl bg-mist"
-          aria-hidden="true"
-        >
-          <span className="font-serif text-lg leading-none text-ink-900">{member.initials}</span>
+        <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-2xl border border-lime-800/40 bg-white">
+          <span className="font-serif text-xl leading-none text-ink-900" aria-hidden="true">
+            {member.initials}
+          </span>
         </div>
       )}
       <span className="min-w-0">
-        <span className="block font-serif text-lg leading-snug text-ink-900">{member.name}</span>
-        <span className="type-caption break-words">{member.role}</span>
+        <span className="block text-balance font-serif text-lg leading-snug text-ink-900">{member.name}</span>
+        <span className="type-caption text-pretty break-words">{member.role}</span>
+        {member.photo ? null : (
+          <span className="mt-1 block text-pretty text-xs leading-5 text-ink-800">
+            Foto, institución y cédula: pendiente de confirmar
+          </span>
+        )}
       </span>
     </li>
   );
