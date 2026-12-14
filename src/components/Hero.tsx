@@ -1,40 +1,29 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { ArrowRight, MessageCircle } from "lucide-react";
-import { BrandLockup } from "@/components/BrandLockup";
-import { CinematicButterfly } from "@/components/CinematicButterfly";
+import { ArrowRight, MapPin, MessageCircle } from "lucide-react";
+import { ButterflyFlight } from "@/components/hero/ButterflyFlight";
 import { HeroButterfly } from "@/components/hero/HeroButterfly";
-import { HeroDepthCards } from "@/components/hero/HeroDepthCards";
-import { LocationSwitch } from "@/components/LocationSwitch";
 import { useClinicLocation } from "@/components/LocationProvider";
 import { Button } from "@/components/ui/Button";
-import {
-  clinicInfo,
-  emergencyPrefillMessage,
-  heroSubhead,
-  heroImages,
-} from "@/data/mockData";
+import { clinicHoursLabel, clinicInfo, emergencyPrefillMessage, heroSubhead } from "@/data/mockData";
 import { SEDES } from "@/data/sedes";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { buildWhatsAppUrl, scrollToId } from "@/lib/utils";
 
 export function Hero() {
-  const dockRef = useRef<HTMLSpanElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(0);
-  const [lockupVisible, setLockupVisible] = useState(false);
   const [heroInView, setHeroInView] = useState(true);
-  const onSettled = useCallback(() => setLockupVisible(true), []);
+  const { location, locationId } = useClinicLocation();
+  const whatsappHref = buildWhatsAppUrl(
+    clinicInfo.whatsappNumber,
+    `${emergencyPrefillMessage} ${location.city}.`,
+  );
 
-  useEffect(() => {
+  const onIntersect = useCallback(() => {
     const section = sectionRef.current;
-    if (!section) {
-      return;
-    }
+    if (!section) return;
     const observer = new IntersectionObserver(
       ([entry]) => setHeroInView(entry.isIntersecting),
       { rootMargin: "200px" },
@@ -42,72 +31,32 @@ export function Hero() {
     observer.observe(section);
     return () => observer.disconnect();
   }, []);
-  const reducedMotion = usePrefersReducedMotion();
-  const { location, locationId } = useClinicLocation();
-  const whatsappHref = buildWhatsAppUrl(
-    clinicInfo.whatsappNumber,
-    `${emergencyPrefillMessage} ${location.city}.`,
-  );
+
+  useEffect(() => onIntersect(), [onIntersect]);
 
   return (
     <section
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative isolate overflow-hidden bg-ink-900 text-white"
+      className="bg-black text-white"
     >
-      <Image
-        src={heroImages.portrait.src}
-        alt=""
-        fill
-        priority
-        className="object-cover"
-        sizes="100vw"
-      />
-      <div className="absolute inset-0 bg-ink-veil" />
-      <div className="hero-ambient" aria-hidden="true" />
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
-
-      <CinematicButterfly targetRef={dockRef} onSettled={onSettled} />
-
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,1fr)_11rem] md:py-16 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:py-20">
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={reducedMotion ? { duration: 0 } : { duration: 0.55 }}
-          className="relative z-10 order-2 min-w-0 max-w-3xl md:order-1"
-        >
-          <BrandLockup dockRef={dockRef} showLockup={lockupVisible} size="hero" />
-          <h1 id="hero-heading" className="mt-4 text-balance font-serif text-4xl leading-tight text-white md:text-5xl">
-            {clinicInfo.slogan}
+      <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 min-[900px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] min-[900px]:gap-12 min-[900px]:py-20 sm:px-6">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 text-sm font-semibold text-lime-500">
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {location.city} · {location.addressLines[0]}
+            </span>
+          </p>
+          <h1
+            id="hero-heading"
+            className="mt-5 text-balance font-serif text-[clamp(44px,11vw,112px)] font-medium leading-none tracking-[-0.02em] text-white"
+          >
+            Atrévete a <em className="italic text-lime-500">Sonreír</em>
           </h1>
-          <motion.p
-            data-hero-exclude
-            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={reducedMotion ? { duration: 0 } : { duration: 0.5, delay: 0.15 }}
-            className="mt-6 max-w-xl text-base text-white/85 sm:text-lg"
-          >
-            {heroSubhead}
-          </motion.p>
-          <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={reducedMotion ? { duration: 0 } : { duration: 0.5, delay: 0.28 }}
-          >
-            <LocationSwitch tone="hero" className="mt-6 w-full sm:w-auto" />
-          </motion.div>
-          <motion.div
-            data-hero-exclude
-            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={reducedMotion ? { duration: 0 } : { duration: 0.5, delay: 0.4 }}
-            className="mt-8 flex w-full flex-col gap-3 sm:flex-row">
-            <Button
-              variant="primary"
-              size="lg"
-              className="w-full sm:w-auto"
-              onClick={() => scrollToId("booking")}
-            >
+          <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-white/85">{heroSubhead}</p>
+          <div className="mt-7 flex flex-col gap-3 max-[480px]:[&_a]:w-full max-[480px]:[&_button]:w-full min-[481px]:flex-row">
+            <Button variant="primary" size="lg" onClick={() => scrollToId("booking")}>
               Agendar cita
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -116,23 +65,25 @@ export function Hero() {
               href={whatsappHref}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-lime-500/80 px-7 py-3.5 text-center text-xs uppercase tracking-[0.12em] text-white hover:bg-white/10 sm:w-auto sm:text-sm"
+              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/50 px-7 text-sm font-semibold uppercase tracking-[0.06em] text-white hover:bg-white/10"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              {SEDES[locationId].whatsappCta} ({clinicInfo.phoneDisplay})
+              {SEDES[locationId].whatsappCta}
             </a>
-          </motion.div>
-        </motion.div>
-        <div className="order-1 flex flex-col items-center gap-4 md:order-2 md:items-stretch">
-          <div className="relative h-36 w-36 md:h-40 md:w-40 lg:mx-auto lg:h-52 lg:w-52">
-            <HeroButterfly
-              pointerRef={pointerRef}
-              scrollRef={scrollRef}
-              visible={heroInView}
-              awake={heroInView}
-            />
           </div>
-          <HeroDepthCards />
+          <p className="mt-4 max-w-[60ch] text-sm text-white/70">{clinicHoursLabel}</p>
+        </div>
+        <div className="flex justify-center">
+          <div id="hero-butterfly" className="butterfly-stage">
+            <ButterflyFlight>
+              <HeroButterfly
+                pointerRef={pointerRef}
+                scrollRef={scrollRef}
+                visible={heroInView}
+                awake={heroInView}
+              />
+            </ButterflyFlight>
+          </div>
         </div>
       </div>
     </section>

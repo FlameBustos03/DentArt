@@ -150,7 +150,7 @@ export function PartnerRow({
 
 export function Insurers() {
   return (
-    <section id="seguros" aria-labelledby="insurers-heading" className="bg-white pb-16 pt-8 md:pb-20">
+    <section id="seguros" aria-labelledby="insurers-heading" className="band-ink bg-black pb-16 pt-16 text-white md:py-24">
       <div className="section-x">
         <InsurerGrid />
         <PartnerRow />
