@@ -82,6 +82,9 @@ function paintGradient(geometry: THREE.BufferGeometry, fromHinge: boolean) {
   }
   const root = new THREE.Color(ROOT);
   const mid = new THREE.Color(BRAND);
+  // The lime rim and the shaded hinge pull the median red down. A little extra
+  // red in the albedo puts the lit wing back on #86C30E.
+  mid.r *= 1.12;
   const tip = new THREE.Color(TIP);
   const color = new THREE.Color();
   for (let i = 0; i < pos.count; i += 1) {
@@ -115,9 +118,13 @@ function sphereRadius(object: THREE.Object3D) {
 }
 
 function buildButterfly(svg: { paths: Parameters<typeof SVGLoader.createShapes>[0][] }) {
-  const material = new THREE.MeshBasicMaterial({
+  // Lambert, not Basic: the flap and bank have to change the shade. Emissive
+  // stays low so the dark side of a fold does not flatten that swing.
+  const material = new THREE.MeshLambertMaterial({
     color: "#ffffff",
     vertexColors: true,
+    emissive: new THREE.Color(BRAND),
+    emissiveIntensity: 0.05,
     side: THREE.DoubleSide,
   });
   const model = new THREE.Group();
@@ -446,7 +453,9 @@ export function ButterflyScene({
   wingRig = "current",
 }: HeroSceneProps & { wingRig?: WingRigId }) {
   void pointerRef;
-  const dprCap = window.innerWidth >= 1000 ? 1.5 : 2;
+  // SwiftShader at 1440 was under 60fps once the wings were lit. Cap large
+  // viewports at 1x; phones stay at 2x where the canvas is only 220px.
+  const dprCap = window.innerWidth >= 1000 ? 1 : 2;
   const pixelRatio = Math.min(window.devicePixelRatio || 1, dprCap);
 
   return (
@@ -456,7 +465,7 @@ export function ButterflyScene({
         frameloop={visible && awake ? "always" : "demand"}
         style={{ display: "block", width: "100%", height: "100%" }}
         gl={{
-          antialias: true,
+          antialias: window.innerWidth < 1000,
           alpha: true,
           powerPreference: "high-performance",
           stencil: false,
@@ -470,6 +479,8 @@ export function ButterflyScene({
         }}
       >
         <Suspense fallback={null}>
+          <directionalLight position={[0.15, 0.45, 5]} intensity={Math.PI * 1.28} />
+          <directionalLight position={[-2.6, 0.2, -3.6]} intensity={0.45} color={BRAND} />
           <ExtrudedButterfly wingRig={wingRig} />
         </Suspense>
       </Canvas>

@@ -121,14 +121,14 @@ export function Navbar({ className }: NavbarProps) {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
-            <SedeSelect id="sede-header" className="hidden lg:flex" />
+            <SedeSelect id="sede-header" className="hidden min-w-[14.25rem] lg:flex" />
             <a
               href={`tel:${clinicInfo.phoneTel}`}
-              className="hidden min-h-11 items-center whitespace-nowrap text-sm font-semibold min-[1200px]:inline-flex"
+              className="hidden min-h-11 min-w-[7.25rem] items-center whitespace-nowrap text-sm font-semibold min-[1200px]:inline-flex"
             >
               {clinicInfo.phoneDisplay}
             </a>
-            <ButtonLink href={agendarHref} variant="primary" size="sm" className="whitespace-nowrap">
+            <ButtonLink href={agendarHref} variant="primary" size="sm" className="min-w-[8.5rem] whitespace-nowrap">
               Agendar cita
             </ButtonLink>
             <Button
