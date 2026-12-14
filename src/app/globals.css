@@ -39,7 +39,7 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   /* CookieBanner writes the measured height while the notice is open, then 0px. */
   --cookie-banner-offset: 0px;
-  /* 56px FAB + 16px gap. Set on small screens, where the chips are fixed. */
+  /* 56px FAB + 16px gap + 8px focus ring. Set on small screens, where the chips are fixed. */
   --fab-scroll-clearance: 0px;
 }
 
@@ -52,8 +52,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-offset);
-  /* Mobile FABs are 56px with a 16px gap and sit above the cookie banner.
-     The extra 72px lets a focused footer link clear both chips. */
+  /* Mobile FABs are 56px with a 16px gap, plus 8px so the focus ring
+     clears the chips. They sit above the cookie banner. */
   scroll-padding-bottom: calc(var(--cookie-banner-offset, 0px) + var(--fab-scroll-clearance, 0px));
 }
 
@@ -64,7 +64,7 @@ body {
 
 @media (max-width: 767px) {
   :root {
-    --fab-scroll-clearance: 72px;
+    --fab-scroll-clearance: 80px;
   }
 }
 
