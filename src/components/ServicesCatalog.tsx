@@ -27,13 +27,13 @@ export function ServicesCatalog() {
   const rows = groups.flatMap((group) => group.items.map((name) => ({ group: group.name, name })));
 
   return (
-    <section id="servicios" aria-labelledby="services-heading" className="bg-white py-16 md:py-20">
+    <section id="servicios" aria-labelledby="services-heading" className="bg-black py-16 text-white md:py-24">
       <div className="section-x">
         <motion.p
           initial={reduceMotion ? false : { opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="type-eyebrow"
+          className="type-eyebrow-dark"
         >
           Servicios
         </motion.p>
@@ -42,11 +42,11 @@ export function ServicesCatalog() {
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="type-section mt-3"
+          className="type-section mt-3 text-white"
         >
           Estética, general, prótesis y láser
         </motion.h2>
-        <p className="type-body mt-4 max-w-2xl">
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85">
           Tratamientos agrupados para que elijas con claridad. El láser apoya el tratamiento; no
           sustituye el diagnóstico.
         </p>
@@ -90,7 +90,7 @@ export function ServicesCatalog() {
           <Button variant="primary" onClick={() => setOpen(true)}>
             Ver catálogo
           </Button>
-          <Button variant="ghost" onClick={() => scrollToId("booking")}>
+          <Button variant="ghost" className="border-white/50 text-white hover:bg-white/10" onClick={() => scrollToId("booking")}>
             Agendar cita
           </Button>
         </div>
