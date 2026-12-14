@@ -33,7 +33,8 @@
   --ring-quiet: 0 0 0 1px rgba(46, 204, 113, 0.28);
   --space-section-y-m: 4rem;
   --space-section-y-d: 5rem;
-  --header-offset: 96px;
+  /* Utility bar (44px) + its border + nav (64px). Same at every width. */
+  --header-offset: 109px;
   --motion-fast: 180ms;
   --motion-panel: 160ms;
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
@@ -41,12 +42,6 @@
   --cookie-banner-offset: 0px;
   /* 56px FAB + 16px gap + 8px focus ring. Set on small screens, where the chips are fixed. */
   --fab-scroll-clearance: 0px;
-}
-
-@media (min-width: 768px) {
-  :root {
-    --header-offset: 100px;
-  }
 }
 
 html {
