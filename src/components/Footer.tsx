@@ -1,6 +1,6 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone, Scale } from "lucide-react";
+import Link from "next/link";
 import { BrandLockup } from "@/components/BrandLockup";
-import { PrivacyNoticeLink } from "@/components/PrivacyNoticeLink";
 import { SocialLinks } from "@/components/SocialLinks";
 import {
   clinicHoursNote,
@@ -11,7 +11,7 @@ import {
   medicalDisclaimer,
 } from "@/data/mockData";
 import { clinicYear } from "@/lib/clinicTime";
-import { buildWhatsAppUrl, withSiteHash } from "@/lib/utils";
+import { buildWhatsAppUrl } from "@/lib/utils";
 
 export function Footer() {
   const whatsappHref = buildWhatsAppUrl(clinicInfo.whatsappNumber, conciergePrefillMessage);
@@ -69,15 +69,9 @@ export function Footer() {
           <ul className="mt-4 space-y-3 text-sm">
             {footerSitemap.map((link) => (
               <li key={link.id}>
-                {link.id === "aviso-privacidad" ? (
-                  <PrivacyNoticeLink className="text-link-dark inline-flex min-h-11 items-center">
-                    {link.label}
-                  </PrivacyNoticeLink>
-                ) : (
-                  <a href={withSiteHash(link.href)} className="text-link-dark inline-flex min-h-11 items-center">
-                    {link.label}
-                  </a>
-                )}
+                <Link href={link.href} className="text-link-dark inline-flex min-h-11 items-center">
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -107,9 +101,9 @@ export function Footer() {
           <p className="flex flex-wrap items-center gap-x-2">
             <span>© {clinicYear()} Dent Art · Todos los derechos reservados</span>
             <span aria-hidden="true">·</span>
-            <PrivacyNoticeLink className="text-link-dark inline-flex min-h-11 items-center">
+            <Link href="/aviso-de-privacidad" className="text-link-dark inline-flex min-h-11 items-center">
               Aviso de Privacidad
-            </PrivacyNoticeLink>
+            </Link>
           </p>
           <p className="flex max-w-4xl items-start gap-2">
             <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0 text-lime-400" aria-hidden="true" />
