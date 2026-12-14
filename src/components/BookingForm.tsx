@@ -222,21 +222,16 @@ export function BookingForm() {
     setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
   };
 
-  const focusFirstError = (nextErrors: BookingFieldErrors) => {
-    const target =
-      (nextErrors.dateIso && "booking-date") ||
-      (nextErrors.slotId && "booking-slot") ||
-      (nextErrors.fullName && "fullName") ||
-      (nextErrors.phone && "phone") ||
-      (nextErrors.contactPreference && "booking-contact") ||
-      (nextErrors.email && "email") ||
-      (nextErrors.acceptPrivacy && "accept-privacy") ||
-      (nextErrors.acceptHealth && "accept-health") ||
-      "";
-    if (target) {
-      document.getElementById(target)?.focus();
-    }
-  };
+  const focusTargetFor = (nextErrors: BookingFieldErrors) =>
+    (nextErrors.dateIso && "booking-date") ||
+    (nextErrors.slotId && "booking-slot") ||
+    (nextErrors.fullName && "fullName") ||
+    (nextErrors.phone && "phone") ||
+    (nextErrors.contactPreference && "booking-contact") ||
+    (nextErrors.email && "email") ||
+    (nextErrors.acceptPrivacy && "accept-privacy") ||
+    (nextErrors.acceptHealth && "accept-health") ||
+    "";
 
   const buildBookingMessage = (consentedAt: Date) => {
     const lines = [
@@ -269,7 +264,10 @@ export function BookingForm() {
     const nextErrors = validateStep(3);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0 || !consentReady) {
-      focusFirstError(nextErrors);
+      const id = focusTargetFor(nextErrors);
+      window.setTimeout(() => {
+        document.getElementById(id)?.focus();
+      }, 0);
       return;
     }
     const url = buildWhatsAppUrl(clinicInfo.whatsappNumber, buildBookingMessage(new Date()));
@@ -698,7 +696,6 @@ export function BookingForm() {
                 key="submit-whatsapp"
                 type="submit"
                 variant="primary"
-                disabled={!consentReady}
                 aria-describedby={consentDescribedBy(showPrivacyError, showHealthError)}
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
