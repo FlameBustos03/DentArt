@@ -17,7 +17,7 @@ export function Footer() {
   const whatsappHref = buildWhatsAppUrl(clinicInfo.whatsappNumber, conciergePrefillMessage);
 
   return (
-    <footer id="contact" className="bg-ink-900 pb-24 text-white">
+    <footer id="contact" className="bg-ink-900 pb-24 text-white md:pb-0">
       <div className="section-x grid gap-10 py-16 lg:grid-cols-4">
         <div>
           <BrandLockup size="nav" />

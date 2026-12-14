@@ -11,16 +11,45 @@
   --brand-ink-soft: #111111;
   --brand-white: #ffffff;
   --brand-mist: #f9f9f9;
+  --surface-page: #ffffff;
+  --surface-band-a: #ffffff;
+  --surface-band-b: #f9f9f9;
+  --border-subtle: rgba(0, 0, 0, 0.08);
+  --border-field: rgba(0, 0, 0, 0.1);
+  --border-field-hover: rgba(0, 0, 0, 0.18);
+  --text-body: rgba(0, 0, 0, 0.7);
+  --text-muted: rgba(0, 0, 0, 0.55);
+  --text-placeholder: rgba(0, 0, 0, 0.4);
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --success: #1b7a45;
+  --success-soft: #ecfdf3;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
   --shadow-rest: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.06);
   --shadow-lift: 0 18px 40px rgba(0, 0, 0, 0.12);
   --ring-quiet: 0 0 0 1px rgba(46, 204, 113, 0.28);
+  --space-section-y-m: 4rem;
+  --space-section-y-d: 5rem;
+  --header-offset: 96px;
+  --motion-fast: 180ms;
+  --motion-panel: 160ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
   /* CookieBanner writes the measured height while the notice is open, then 0px. */
   --cookie-banner-offset: 0px;
 }
 
+@media (min-width: 768px) {
+  :root {
+    --header-offset: 100px;
+  }
+}
+
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6.75rem;
+  scroll-padding-top: var(--header-offset);
 }
 
 body {
@@ -59,6 +88,20 @@ body {
 
 .lime-hairline {
   background: linear-gradient(90deg, transparent, #2ecc71, transparent);
+}
+
+
+.section-band {
+  padding-top: var(--space-section-y-m);
+  padding-bottom: var(--space-section-y-m);
+}
+
+.hash-target {
+  scroll-margin-top: var(--header-offset);
+}
+
+.hash-target-subnav {
+  scroll-margin-top: calc(var(--header-offset) + 3rem);
 }
 
 /* Google Maps iframes must stay inside the sede card. Isolation + contain +
@@ -223,6 +266,13 @@ body {
 
 .service-glyph-plate {
   transform: translateZ(-10px);
+}
+
+@media (min-width: 768px) {
+  .section-band {
+    padding-top: var(--space-section-y-d);
+    padding-bottom: var(--space-section-y-d);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

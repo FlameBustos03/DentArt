@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { EmergencyFab } from "@/components/EmergencyFab";
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
 import { PrivacyNotice } from "@/components/PrivacyNotice";
 
 export const metadata: Metadata = {
@@ -12,15 +9,10 @@ export const metadata: Metadata = {
 
 export default function AvisoDePrivacidadPage() {
   return (
-    <>
-      <Navbar />
-      <main id="main-content" className="bg-white">
-        <article className="section-x py-16 md:py-20">
-          <PrivacyNotice level={1} />
-        </article>
-      </main>
-      <Footer />
-      <EmergencyFab />
-    </>
+    <main id="main-content" className="bg-white">
+      <article className="section-x py-16 md:py-20">
+        <PrivacyNotice level={1} />
+      </article>
+    </main>
   );
 }

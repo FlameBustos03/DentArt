@@ -1,26 +1,30 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BrandLockup } from "@/components/BrandLockup";
+import { NavDisclosure } from "@/components/NavDisclosure";
 import { UtilityBar } from "@/components/UtilityBar";
-import { navLinks } from "@/data/mockData";
 import { Button } from "@/components/ui/Button";
-import { cn, scrollToId, withSiteHash } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { bookingHref, navLinks, serviciosNavItems } from "@/data/mockData";
+import { cn } from "@/lib/utils";
 
 export interface NavbarProps {
   className?: string;
 }
 
 export function Navbar({ className }: NavbarProps) {
-  const pathname = usePathname();
-  const homeHref = pathname === "/" ? "#main-content" : "/#main-content";
   const [open, setOpen] = useState(false);
   const drawerId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+  const homeHref = pathname === "/" ? "#main-content" : "/#main-content";
+  const agendarHref = bookingHref(pathname);
 
   useEffect(() => {
     if (!open) {
@@ -86,33 +90,35 @@ export function Navbar({ className }: NavbarProps) {
             <BrandLockup size="nav" />
           </a>
 
-          <nav aria-label="Principal" className="hidden items-center gap-8 xl:flex">
-            {navLinks.map((link) => (
-              <a
-                key={link.id}
-                href={withSiteHash(link.href)}
-                className="type-nav underline-offset-4 hover:text-lime-800 motion-safe:hover:underline"
-              >
-                {link.label}
-              </a>
-            ))}
+          <nav aria-label="Principal" className="hidden items-center gap-6 xl:flex">
+            {navLinks.map((link) =>
+              link.id === "servicios" ? (
+                <NavDisclosure
+                  key={link.id}
+                  label={link.label}
+                  href={link.href}
+                  items={serviciosNavItems}
+                />
+              ) : (
+                <Link
+                  key={link.id}
+                  href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  className={cn(
+                    "type-nav underline-offset-4 hover:text-lime-800 motion-safe:hover:underline",
+                    pathname === link.href && "text-lime-800",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ),
+            )}
           </nav>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="primary"
-              size="sm"
-              className="whitespace-nowrap"
-              onClick={() => {
-                if (document.getElementById("booking")) {
-                  scrollToId("booking");
-                  return;
-                }
-                window.location.assign("/#booking");
-              }}
-            >
-              Agendar cita
-            </Button>
+            <ButtonLink href={agendarHref} variant="primary" size="sm" className="whitespace-nowrap">
+              Agendar
+            </ButtonLink>
             <Button
               ref={menuButtonRef}
               variant="ghost"
@@ -166,31 +172,31 @@ export function Navbar({ className }: NavbarProps) {
                 </Button>
               </div>
               <nav aria-label="Navegación móvil" className="flex flex-col gap-4">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.id}
-                    href={withSiteHash(link.href)}
-                    className="flex min-h-11 items-center border-b border-black/10 pb-3 font-serif text-2xl text-ink-900 hover:text-lime-800"
-                    onClick={() => setOpen(false)}
-                  >
-                    {link.label}
-                  </a>
-                ))}
+                {navLinks.map((link) =>
+                  link.id === "servicios" ? (
+                    <NavDisclosure
+                      key={link.id}
+                      label={link.label}
+                      href={link.href}
+                      items={serviciosNavItems}
+                      variant="mobile"
+                      onNavigate={() => setOpen(false)}
+                    />
+                  ) : (
+                    <Link
+                      key={link.id}
+                      href={link.href}
+                      className="border-b border-black/10 pb-3 font-serif text-2xl text-ink-900"
+                      onClick={() => setOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ),
+                )}
               </nav>
-              <Button
-                variant="primary"
-                className="mt-6"
-                onClick={() => {
-                  setOpen(false);
-                  if (document.getElementById("booking")) {
-                    scrollToId("booking");
-                    return;
-                  }
-                  window.location.assign("/#booking");
-                }}
-              >
-                Agendar cita
-              </Button>
+              <ButtonLink href={agendarHref} variant="primary" className="mt-6" onClick={() => setOpen(false)}>
+                Agendar
+              </ButtonLink>
             </motion.aside>
           </div>
         ) : null}
