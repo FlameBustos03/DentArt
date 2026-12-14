@@ -119,10 +119,10 @@ export function TeamBySede() {
   return (
     <div className="mt-8">
       <Reveal>
-        <h3 id="clinical-team-heading" className="type-section text-white">
+        <h3 id="clinical-team-heading" className="type-section">
           Equipo clínico
         </h3>
-        <p className="mt-3 max-w-2xl text-base leading-[1.625rem] text-white/85">
+        <p className="type-body mt-3 max-w-2xl">
           Atención en dos sedes, con el mismo compromiso de cuidado cercano y profesional.
         </p>
       </Reveal>
@@ -151,7 +151,7 @@ export function TeamBySede() {
 
 export function Team() {
   return (
-    <section id="equipo" aria-labelledby="team-heading" className="bg-ink-900 pb-16 pt-16 text-white md:pt-20">
+    <section id="equipo" aria-labelledby="team-heading" className="bg-white pb-16 pt-16 text-ink-900 md:py-24">
       <div className="section-x">
         <ClinicianProfile />
         <TeamBySede />

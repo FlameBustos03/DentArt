@@ -63,6 +63,9 @@ const chipDisabled =
   "cursor-not-allowed border-2 border-ink-900/50 bg-mist text-ink-900 disabled:opacity-100";
 const radioFocus =
   "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-ink-800";
+/** The input fills its label so scroll-padding lifts the whole control, not a 1px sr-only box. */
+const radioInputClass =
+  "absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 scroll-mb-2 focus-visible:outline-none focus-visible:shadow-none";
 
 export function BookingForm() {
   const { location, locationId } = useClinicLocation();
@@ -297,22 +300,22 @@ export function BookingForm() {
       id="booking"
       tabIndex={-1}
       aria-labelledby="booking-heading"
-      className="bg-ink-900 py-16 text-white focus-visible:shadow-none focus-visible:outline-none md:py-20"
+      className="bg-white py-16 text-ink-900 focus-visible:shadow-none focus-visible:outline-none md:py-24"
     >
       <div className="section-x">
         <Reveal>
-          <p className="type-eyebrow-dark">Agenda</p>
-          <h2 id="booking-heading" className="type-section mt-3 text-white">
+          <p className="type-eyebrow">Agenda</p>
+          <h2 id="booking-heading" className="type-section mt-3">
             Agendar cita
           </h2>
-          <p className="mt-4 max-w-2xl text-base leading-[1.625rem] text-white/85">
+          <p className="type-body mt-4 max-w-2xl">
             Elige servicio, sede y horario preferido; tu solicitud se envía por WhatsApp y el
             consultorio confirma la disponibilidad. {clinicHoursLabel}. {clinicHoursNote}
           </p>
         </Reveal>
         <div className="mt-6 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-          <LocationSwitch tone="dark" className="max-w-full" />
-          <p className="min-w-0 break-words text-sm text-white/80">
+          <LocationSwitch tone="light" className="max-w-full" />
+          <p className="min-w-0 break-words text-sm text-black/70">
             {location.city} · {location.addressLines[0]}
           </p>
         </div>
@@ -327,10 +330,10 @@ export function BookingForm() {
                 className={cn(
                   "rounded-full border px-4 py-2",
                   current
-                    ? "border-lime-500 bg-lime-500 text-ink-900"
+                    ? "border-[#1B7A45] bg-[#1B7A45] text-white"
                     : value < step
-                      ? "border-lime-400/40 text-lime-400"
-                      : "border-white/20 text-white/70",
+                      ? "border-[#1B7A45]/40 text-[#1B7A45]"
+                      : "border-black/15 text-black/60",
                 )}
                 aria-current={current ? "step" : undefined}
               >
@@ -382,7 +385,7 @@ export function BookingForm() {
                     <label
                       key={option.id}
                       className={cn(
-                        "cursor-pointer rounded-2xl border p-4 transition-colors",
+                        "relative cursor-pointer rounded-2xl border p-4 transition-colors",
                         radioFocus,
                         selected
                           ? "border-lime-800 bg-white shadow-sm"
@@ -392,7 +395,7 @@ export function BookingForm() {
                       <input
                         type="radio"
                         name="treatment"
-                        className="sr-only"
+                        className={radioInputClass}
                         checked={selected}
                         onChange={() => {
                           setForm((prev) => ({ ...prev, treatmentId: option.id }));
@@ -431,7 +434,7 @@ export function BookingForm() {
                     <label
                       key={option.id}
                       className={cn(
-                        "cursor-pointer rounded-2xl border p-5 transition-colors",
+                        "relative cursor-pointer rounded-2xl border p-5 transition-colors",
                         radioFocus,
                         selected
                           ? "border-lime-800 bg-white shadow-sm"
@@ -441,7 +444,7 @@ export function BookingForm() {
                       <input
                         type="radio"
                         name="consultationMode"
-                        className="sr-only"
+                        className={radioInputClass}
                         checked={selected}
                         onChange={() => {
                           setForm((prev) => ({ ...prev, consultationMode: option.id }));
@@ -617,7 +620,7 @@ export function BookingForm() {
                       <label
                         key={option.value}
                         className={cn(
-                          "inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm",
+                          "relative inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 py-2 text-sm",
                           radioFocus,
                           form.contactPreference === option.value ? chipSelected : chipIdle,
                         )}
@@ -625,7 +628,7 @@ export function BookingForm() {
                         <input
                           type="radio"
                           name="contactPreference"
-                          className="sr-only"
+                          className={radioInputClass}
                           checked={form.contactPreference === option.value}
                           onChange={() =>
                             setForm((prev) => ({ ...prev, contactPreference: option.value }))
