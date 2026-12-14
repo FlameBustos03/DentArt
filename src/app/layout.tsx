@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import { CookieBanner } from "@/components/CookieBanner";
 import { CookieConsentProvider } from "@/components/CookieConsentProvider";
@@ -44,11 +45,12 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await headers();
   return (
     <html lang="es-MX" className={`${playfair.variable} ${dmSans.variable}`}>
       <body className="min-h-screen bg-white font-sans text-ink-900">

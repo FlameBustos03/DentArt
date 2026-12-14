@@ -18,16 +18,18 @@ export function generateStaticParams() {
   return (Object.keys(SEDES) as LocationId[]).map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const path = `/sedes/${params.slug}` as RoutePath;
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const path = `/sedes/${slug}` as RoutePath;
   if (!ROUTE_META[path]) {
     return {};
   }
   return routeMetadata(path);
 }
 
-export default function SedePage({ params }: { params: { slug: string } }) {
-  const sede = SEDES[params.slug as LocationId];
+export default async function SedePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const sede = SEDES[slug as LocationId];
   if (!sede) {
     notFound();
   }
