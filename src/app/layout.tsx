@@ -24,10 +24,14 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
+const indexable = process.env.VERCEL_ENV === "production";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  alternates: { canonical: "/" },
   title: "Dent Art | Atrévete a Sonreír",
+  robots: indexable
+    ? { index: true, follow: true }
+    : { index: false, follow: false },
   description:
     "Atención dental cercana y profesional en Poza Rica y Villahermosa. Más de 16 años acompañando sonrisas con estética, prevención y tratamientos personalizados.",
   keywords: [
