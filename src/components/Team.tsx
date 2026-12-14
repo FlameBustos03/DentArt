@@ -33,7 +33,19 @@ function ClinicianRow({ member }: { member: TeamMember }) {
   );
 }
 
-export function ClinicianProfile() {
+export function ClinicianProfile({
+  headingId = "team-heading",
+  nameAs = "h2",
+  blurb = leadClinician.blurb,
+  showEyebrow = true,
+}: {
+  headingId?: string;
+  nameAs?: "h2" | "h3" | "p";
+  blurb?: string[];
+  showEyebrow?: boolean;
+}) {
+  const NameTag = nameAs;
+
   return (
     <article className="overflow-hidden rounded-3xl border border-black/10 bg-mist">
       <div className="grid items-start gap-8 p-6 sm:p-8 lg:grid-cols-[360px_minmax(0,1fr)]">
@@ -66,10 +78,10 @@ export function ClinicianProfile() {
           </a>
         </Reveal>
         <Reveal delay={0.1} className="min-w-0">
-          <p className="type-eyebrow">{leadClinician.eyebrow}</p>
-          <h2 id="team-heading" className="type-section mt-2">
+          {showEyebrow ? <p className="type-eyebrow">{leadClinician.eyebrow}</p> : null}
+          <NameTag id={headingId} className="type-section mt-2">
             {leadClinician.name}
-          </h2>
+          </NameTag>
           <p className="mt-2 text-sm text-ink-800">{leadClinician.role}</p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {leadClinician.credentials.map((credential) => (
@@ -83,7 +95,7 @@ export function ClinicianProfile() {
             ))}
           </ul>
           <div className="type-body mt-5 space-y-4">
-            {leadClinician.blurb.map((paragraph, index) => (
+            {blurb.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             ))}
           </div>

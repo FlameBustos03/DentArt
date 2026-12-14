@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import { CookieBanner } from "@/components/CookieBanner";
 import { CookieConsentProvider } from "@/components/CookieConsentProvider";
+import { EmergencyFab } from "@/components/EmergencyFab";
+import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { LocationProvider } from "@/components/LocationProvider";
+import { Navbar } from "@/components/Navbar";
+import { WhatsAppChip } from "@/components/WhatsAppChip";
 import { clinicInfo } from "@/data/mockData";
 import "./globals.css";
 
@@ -47,7 +51,11 @@ export default function RootLayout({
         </a>
         <CookieConsentProvider>
           <LocationProvider>
+            <Navbar />
             {children}
+            <Footer />
+            <WhatsAppChip />
+            <EmergencyFab />
             <p className="sr-only">
               {clinicInfo.name} · {clinicInfo.phoneDisplay}
             </p>

@@ -48,15 +48,25 @@ function LogoTile({
   );
 }
 
-export function InsurerGrid() {
+export function InsurerGrid({
+  heading = "Seguros dentales",
+  headingId = "insurers-heading",
+  showEyebrow = true,
+  intro = insurersIntro,
+}: {
+  heading?: string;
+  headingId?: string;
+  showEyebrow?: boolean;
+  intro?: string;
+}) {
   return (
     <div>
       <Reveal>
-        <p className="type-eyebrow">Seguros</p>
-        <h2 id="insurers-heading" className="type-section mt-3">
-          Seguros dentales
+        {showEyebrow ? <p className="type-eyebrow">Seguros</p> : null}
+        <h2 id={headingId} className={cn("type-section", showEyebrow && "mt-3")}>
+          {heading}
         </h2>
-        <p className="type-body mt-4 max-w-2xl">{insurersIntro}</p>
+        {intro ? <p className="type-body mt-4 max-w-2xl">{intro}</p> : null}
       </Reveal>
       <ul className="mt-10 flex flex-wrap gap-6">
         {insurers.map((insurer, index) => {
@@ -64,17 +74,17 @@ export function InsurerGrid() {
           return (
             <li key={insurer.id} className="max-w-[160px]">
               <Reveal delay={index * 0.08} y={12}>
-              {logo ? (
-                <LogoTile image={logo} />
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className="flex h-20 w-40 items-center justify-center rounded-2xl border border-black/10 bg-white px-3 text-center"
-                >
-                  <span className="text-sm font-semibold tracking-wide text-ink-900">{insurer.name}</span>
-                </div>
-              )}
-              <p className="mt-3 text-sm text-black/70">{insurer.caption}</p>
+                {logo ? (
+                  <LogoTile image={logo} />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="flex h-20 w-40 items-center justify-center rounded-2xl border border-black/10 bg-white px-3 text-center"
+                  >
+                    <span className="text-sm font-semibold tracking-wide text-ink-900">{insurer.name}</span>
+                  </div>
+                )}
+                <p className="mt-3 text-sm text-black/70">{insurer.caption}</p>
               </Reveal>
             </li>
           );
@@ -86,13 +96,25 @@ export function InsurerGrid() {
   );
 }
 
-export function PartnerRow() {
+export function PartnerRow({
+  heading = "Planes empresariales",
+  headingId = "planes-heading",
+  headingAs = "h3",
+  className,
+}: {
+  heading?: string;
+  headingId?: string;
+  headingAs?: "h2" | "h3";
+  className?: string;
+}) {
+  const HeadingTag = headingAs;
+
   return (
-    <div className="pt-8">
+    <div className={cn("pt-8", className)}>
       <Reveal>
-        <h3 id="planes-heading" className="type-section">
-          Planes empresariales
-        </h3>
+        <HeadingTag id={headingId} className="type-section">
+          {heading}
+        </HeadingTag>
         <p className="type-body mt-3 max-w-2xl">{plansIntro}</p>
       </Reveal>
       <ul className="mt-8 flex flex-wrap items-stretch gap-6">
@@ -101,22 +123,22 @@ export function PartnerRow() {
           return (
             <li key={plan.id} className="min-w-[10rem] max-w-[160px]">
               <Reveal delay={index * 0.08} y={12}>
-              {logo ? (
-                <LogoTile
-                  image={logo}
-                  alt={plan.id === "sector-petrolero" ? "Logo Sector Petrolero" : ""}
-                  fit={plan.id === "sector-petrolero" ? "cover" : "contain"}
-                  padded={plan.id !== "sector-petrolero"}
-                />
-              ) : (
-                <div
-                  className="flex h-20 w-40 items-center justify-center rounded-2xl border border-dashed border-black/25 bg-mist px-3 text-center"
-                  aria-hidden="true"
-                >
-                  <span className="text-sm font-semibold tracking-wide text-ink-900">{plan.name}</span>
-                </div>
-              )}
-              <p className="mt-3 max-w-[160px] text-sm text-black/70">{plan.note}</p>
+                {logo ? (
+                  <LogoTile
+                    image={logo}
+                    alt={plan.id === "sector-petrolero" ? "Logo Sector Petrolero" : ""}
+                    fit={plan.id === "sector-petrolero" ? "cover" : "contain"}
+                    padded={plan.id !== "sector-petrolero"}
+                  />
+                ) : (
+                  <div
+                    className="flex h-20 w-40 items-center justify-center rounded-2xl border border-dashed border-black/25 bg-mist px-3 text-center"
+                    aria-hidden="true"
+                  >
+                    <span className="text-sm font-semibold tracking-wide text-ink-900">{plan.name}</span>
+                  </div>
+                )}
+                <p className="mt-3 max-w-[160px] text-sm text-black/70">{plan.note}</p>
               </Reveal>
             </li>
           );

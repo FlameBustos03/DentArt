@@ -12,13 +12,16 @@ export function SedeMap({ location }: { location: ClinicLocation }) {
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(location.mapQuery)}&z=15&hl=es&output=embed`;
 
   return (
-    <div className="sede-map mt-5 h-56 rounded-2xl border border-black/10 bg-mist">
-      <iframe
-        title={`Mapa Dent Art ${location.city}`}
-        src={mapSrc}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-      />
+    <div className="mt-5">
+      <p className="text-sm text-black/70">{location.mapTitle}</p>
+      <div className="sede-map mt-2 h-56 rounded-2xl border border-black/10 bg-mist">
+        <iframe
+          title={location.mapTitle}
+          src={mapSrc}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
     </div>
   );
 }
