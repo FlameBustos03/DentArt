@@ -163,7 +163,9 @@ export function EmergencyFab() {
       className="fixed z-30 flex flex-col items-end gap-3"
       style={{
         right: "max(1rem, env(safe-area-inset-right, 0px))",
-        bottom: "calc(1rem + max(var(--cookie-banner-offset, 0px), env(safe-area-inset-bottom, 0px)))",
+        bottom: "1rem",
+        transform:
+          "translateY(calc(-1 * max(var(--cookie-banner-offset, 0px), env(safe-area-inset-bottom, 0px))))",
       }}
     >
       <AnimatePresence>
