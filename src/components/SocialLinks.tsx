@@ -25,7 +25,7 @@ export function SocialLinks({ className, tone = "dark", compact = false }: Socia
             href={link.href}
             target="_blank"
             rel="noreferrer"
-            className={cn(linkClass, "inline-flex min-h-11 items-center md:min-h-6")}
+            className={cn(linkClass, "inline-flex min-h-11 items-center")}
           >
             {link.label}
             <span className={cn("ml-1", compact ? "sr-only" : "opacity-70")}>{link.handle}</span>
