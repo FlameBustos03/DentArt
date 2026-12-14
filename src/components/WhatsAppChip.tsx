@@ -23,14 +23,15 @@ function useHeroChipClearance() {
     const narrow = window.matchMedia(NARROW_QUERY);
 
     const measure = () => {
-      const hero = document.getElementById("hero-emergency");
-      if (!hero || !narrow.matches) {
+      const targets = ["hero-emergency", "hero-location"]
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => Boolean(el));
+      if (targets.length === 0 || !narrow.matches) {
         setHidden(false);
         return;
       }
       const banner = document.querySelector<HTMLElement>('[aria-label="Aviso de cookies"]');
       const bannerHeight = banner?.offsetHeight ?? 0;
-      const heroRect = hero.getBoundingClientRect();
       const bottom = window.innerHeight - INSET_PX - bannerHeight;
       const chip = {
         left: INSET_PX,
@@ -38,18 +39,40 @@ function useHeroChipClearance() {
         top: bottom - CHIP_PX,
         bottom,
       };
-      setHidden(intersects(heroRect, chip));
+      setHidden(targets.some((el) => intersects(el.getBoundingClientRect(), chip)));
     };
 
     measure();
-    const hero = document.getElementById("hero-emergency");
-    const observer = hero ? new IntersectionObserver(measure, { threshold: [0, 0.25, 0.5, 1] }) : null;
-    if (hero && observer) observer.observe(hero);
+    const observer = new IntersectionObserver(measure, { threshold: [0, 0.25, 0.5, 1] });
+    const resizeObserver = new ResizeObserver(measure);
+    for (const id of ["hero-emergency", "hero-location"]) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      observer.observe(el);
+      resizeObserver.observe(el);
+      const section = el.closest("section");
+      if (section) resizeObserver.observe(section);
+    }
+    const banner = document.querySelector<HTMLElement>('[aria-label="Aviso de cookies"]');
+    if (banner) resizeObserver.observe(banner);
+    const styleObserver = new MutationObserver(measure);
+    styleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+    let frameId = 0;
+    let frameCount = 0;
+    const settle = () => {
+      measure();
+      frameCount += 1;
+      if (frameCount < 24) frameId = requestAnimationFrame(settle);
+    };
+    settle();
     narrow.addEventListener("change", measure);
     window.addEventListener("scroll", measure, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
-      observer?.disconnect();
+      cancelAnimationFrame(frameId);
+      observer.disconnect();
+      resizeObserver.disconnect();
+      styleObserver.disconnect();
       narrow.removeEventListener("change", measure);
       window.removeEventListener("scroll", measure);
       window.removeEventListener("resize", measure);

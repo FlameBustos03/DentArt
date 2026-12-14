@@ -1,95 +1,133 @@
 "use client";
 
-import { Suspense, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { AdaptiveDpr, useTexture } from "@react-three/drei";
+import { Suspense, useMemo, useRef } from "react";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { AdaptiveDpr } from "@react-three/drei";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import * as THREE from "three";
 import type { HeroSceneProps } from "@/components/hero/types";
 
-const MARK_SRC = "/dent-art-mark.png";
+const BUTTERFLY_SRC = "/brand/dent-art-butterfly.svg";
+/** Brand green from the delivered SVG fill. */
+const BRAND = "#86C30E";
 
 const CAMERA_Z = 3.35;
 const CAMERA_FOV = 32;
-// Half of the world-space height visible at z=0. The old disc (r 1.05 × scale 1.58)
-// was larger than this (~0.96) and cropped to a square.
 const VIEW_HALF = CAMERA_Z * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
-const DISC_RADIUS = VIEW_HALF * 0.75;
+const EXTRUDE_DEPTH = 64;
+/** viewBox midpoint. Wings sit on either side; the antennae sit near it. */
+const BODY_X = 854;
 
-// Opaque 272px square: white badge centered near (141.5, 137) with r ≈ 132 on charcoal.
-const BADGE_CENTER_U = 141.5 / 272;
-const BADGE_CENTER_V = 1 - 137 / 272;
-const BADGE_ZOOM = 1.06;
+type WingSide = "left" | "right" | "body";
 
-function prepareMarkTexture(texture: THREE.Texture) {
-  const span = 1 / BADGE_ZOOM;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  texture.wrapS = THREE.ClampToEdgeWrapping;
-  texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.repeat.set(span, span);
-  texture.offset.set(BADGE_CENTER_U - span / 2, BADGE_CENTER_V - span / 2);
-  texture.needsUpdate = true;
+interface WingPivot {
+  pivot: THREE.Group;
+  side: "left" | "right";
 }
 
-useTexture.preload(MARK_SRC);
+function sideFor(box: THREE.Box3): WingSide {
+  const width = box.max.x - box.min.x;
+  const height = box.max.y - box.min.y;
+  if (width < 420 && height < 420) {
+    return "body";
+  }
+  const center = box.getCenter(new THREE.Vector3());
+  return center.x < BODY_X ? "left" : "right";
+}
 
-function MarkButterfly({ pointerRef, scrollRef }: Omit<HeroSceneProps, "visible" | "awake">) {
-  const group = useRef<THREE.Group>(null);
+function buildButterfly(svg: { paths: Parameters<typeof SVGLoader.createShapes>[0][] }) {
+  const material = new THREE.MeshStandardMaterial({
+    color: BRAND,
+    roughness: 0.45,
+    metalness: 0,
+  });
+  const model = new THREE.Group();
+  const wings: WingPivot[] = [];
+
+  for (const path of svg.paths) {
+    for (const shape of SVGLoader.createShapes(path)) {
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: EXTRUDE_DEPTH,
+        bevelEnabled: true,
+        bevelThickness: 8,
+        bevelSize: 6,
+        bevelSegments: 1,
+        curveSegments: 3,
+      });
+      geometry.computeBoundingBox();
+      const box = geometry.boundingBox;
+      if (!box) {
+        geometry.dispose();
+        continue;
+      }
+
+      const side = sideFor(box);
+      const mesh = new THREE.Mesh(geometry, material);
+
+      if (side === "body") {
+        mesh.position.z = -EXTRUDE_DEPTH / 2;
+        model.add(mesh);
+        continue;
+      }
+
+      const hingeX = side === "left" ? box.max.x : box.min.x;
+      const hingeY = (box.min.y + box.max.y) / 2;
+      geometry.translate(-hingeX, -hingeY, -EXTRUDE_DEPTH / 2);
+      const pivot = new THREE.Group();
+      pivot.position.set(hingeX, hingeY, 0);
+      pivot.add(mesh);
+      model.add(pivot);
+      wings.push({ pivot, side });
+    }
+  }
+
+  // SVG y grows downward.
+  model.scale.y = -1;
+
+  const fitted = new THREE.Group();
+  fitted.add(model);
+  const bounds = new THREE.Box3().setFromObject(fitted);
+  model.position.sub(bounds.getCenter(new THREE.Vector3()));
+  const size = bounds.getSize(new THREE.Vector3());
+  fitted.scale.setScalar((VIEW_HALF * 1.28) / Math.max(size.x, size.y, 0.001));
+
+  return { object: fitted, wings };
+}
+
+function ExtrudedButterfly({
+  pointerRef,
+}: Pick<HeroSceneProps, "pointerRef">) {
+  const svg = useLoader(SVGLoader, BUTTERFLY_SRC);
+  const built = useMemo(() => buildButterfly(svg), [svg]);
+  const floatRef = useRef<THREE.Group>(null);
   const elapsed = useRef(0);
-  const texture = useTexture(MARK_SRC, prepareMarkTexture);
 
   useFrame((_, delta) => {
     elapsed.current += Math.min(delta, 0.1);
     const t = elapsed.current;
-    const flap = Math.sin(t * 2.6) * 0.16;
-    const pointer = pointerRef.current;
-    const scroll = scrollRef.current;
-    if (!group.current) {
+    const flap = Math.sin(t * 2.4) * 0.28;
+    for (const wing of built.wings) {
+      wing.pivot.rotation.y = wing.side === "left" ? flap : -flap;
+    }
+    const float = floatRef.current;
+    if (!float) {
       return;
     }
-
-    const floatX = Math.sin(t * 0.75) * 0.06;
-    const floatY = Math.sin(t * 1.15) * 0.06;
-    group.current.position.x = THREE.MathUtils.lerp(
-      group.current.position.x,
-      floatX + pointer.x * 0.12,
-      0.08,
-    );
-    group.current.position.y = THREE.MathUtils.lerp(
-      group.current.position.y,
-      floatY - pointer.y * 0.08 - scroll * 0.06,
-      0.08,
-    );
-    group.current.position.z = Math.cos(t * 0.55) * 0.06;
-    group.current.rotation.y = THREE.MathUtils.lerp(
-      group.current.rotation.y,
-      0.16 + flap + pointer.x * 0.2,
-      0.07,
-    );
-    group.current.rotation.x = THREE.MathUtils.lerp(
-      group.current.rotation.x,
-      0.06 + pointer.y * 0.14 + scroll * 0.1,
-      0.07,
-    );
-    group.current.rotation.z = Math.sin(t * 0.85) * 0.05;
+    const pointer = pointerRef.current;
+    float.position.y = Math.sin(t * 1.05) * 0.045;
+    float.rotation.z = Math.sin(t * 0.7) * 0.035;
+    float.rotation.y = Math.sin(t * 0.45) * 0.06 + pointer.x * 0.12;
+    float.rotation.x = pointer.y * 0.08;
   });
 
   return (
-    <group ref={group}>
-      <mesh>
-        <circleGeometry args={[DISC_RADIUS, 64]} />
-        <meshBasicMaterial
-          map={texture}
-          toneMapped={false}
-          transparent
-          side={THREE.DoubleSide}
-        />
-      </mesh>
+    <group ref={floatRef}>
+      <primitive object={built.object} />
     </group>
   );
 }
 
-export function ButterflyScene({ pointerRef, scrollRef, visible, awake }: HeroSceneProps) {
+export function ButterflyScene({ pointerRef, visible, awake }: HeroSceneProps) {
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
       <Canvas
@@ -107,9 +145,12 @@ export function ButterflyScene({ pointerRef, scrollRef, visible, awake }: HeroSc
           gl.setClearColor(0x000000, 0);
         }}
       >
+        <ambientLight intensity={0.92} />
+        <directionalLight position={[1.6, 2.4, 4]} intensity={0.85} />
+        <directionalLight position={[-2, -0.5, 2]} intensity={0.28} />
         <AdaptiveDpr pixelated={false} />
         <Suspense fallback={null}>
-          <MarkButterfly pointerRef={pointerRef} scrollRef={scrollRef} />
+          <ExtrudedButterfly pointerRef={pointerRef} />
         </Suspense>
       </Canvas>
     </div>

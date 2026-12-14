@@ -64,20 +64,25 @@ function useHeroFabClearance(bannerVisible: boolean, open: boolean) {
     let safeArea = readSafeAreaBottom();
 
     const measure = () => {
-      const hero = document.getElementById(HERO_EMERGENCY_ID);
-      if (!hero || !narrow.matches) {
+      const targets = [HERO_EMERGENCY_ID, "hero-location"]
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => Boolean(el));
+      if (targets.length === 0 || !narrow.matches) {
         setSuppressed(false);
         return;
       }
-      const heroRect = hero.getBoundingClientRect();
       const bannerHeight = readBannerHeight();
-      const chipOverlaps = intersects(heroRect, predictedChipBox(bannerHeight, safeArea));
+      const chip = predictedChipBox(bannerHeight, safeArea);
+      const chipOverlaps = targets.some((el) => intersects(el.getBoundingClientRect(), chip));
       let next = chipOverlaps;
       if (!chipOverlaps && open) {
         const fab = document.querySelector<HTMLElement>("[data-emergency-fab]");
         const fabRect = fab?.getBoundingClientRect();
         const panelTop = window.innerHeight - FAB_INSET_PX - Math.max(bannerHeight, safeArea) - FAB_SIZE_PX - 280;
-        next = fabRect ? intersects(heroRect, fabRect) : heroRect.bottom > panelTop && heroRect.top < window.innerHeight;
+        next = targets.some((el) => {
+          const rect = el.getBoundingClientRect();
+          return fabRect ? intersects(rect, fabRect) : rect.bottom > panelTop && rect.top < window.innerHeight;
+        });
       }
       setSuppressed((current) => (current === next ? current : next));
     };
@@ -88,16 +93,36 @@ function useHeroFabClearance(bannerVisible: boolean, open: boolean) {
     };
 
     measure();
-    const hero = document.getElementById(HERO_EMERGENCY_ID);
-    const observer = hero ? new IntersectionObserver(measure, { threshold: [0, 0.25, 0.5, 1] }) : null;
-    if (hero && observer) observer.observe(hero);
-    const frame = requestAnimationFrame(measure);
+    const observer = new IntersectionObserver(measure, { threshold: [0, 0.25, 0.5, 1] });
+    const resizeObserver = new ResizeObserver(measure);
+    for (const id of [HERO_EMERGENCY_ID, "hero-location"]) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      observer.observe(el);
+      resizeObserver.observe(el);
+      const section = el.closest("section");
+      if (section) resizeObserver.observe(section);
+    }
+    const banner = document.querySelector<HTMLElement>('[aria-label="Aviso de cookies"]');
+    if (banner) resizeObserver.observe(banner);
+    const styleObserver = new MutationObserver(measure);
+    styleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
+    let frameId = 0;
+    let frameCount = 0;
+    const settle = () => {
+      measure();
+      frameCount += 1;
+      if (frameCount < 24) frameId = requestAnimationFrame(settle);
+    };
+    settle();
     narrow.addEventListener("change", onResize);
     window.addEventListener("scroll", measure, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
+      cancelAnimationFrame(frameId);
+      observer.disconnect();
+      resizeObserver.disconnect();
+      styleObserver.disconnect();
       narrow.removeEventListener("change", onResize);
       window.removeEventListener("scroll", measure);
       window.removeEventListener("resize", onResize);

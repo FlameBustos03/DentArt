@@ -67,21 +67,14 @@ export function Hero() {
       <div className="hero-ambient" aria-hidden="true" />
       <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
 
-      <HeroDepthCards />
-      <HeroButterfly
-        pointerRef={pointerRef}
-        scrollRef={scrollRef}
-        visible={heroInView}
-        awake={heroInView}
-      />
       <CinematicButterfly targetRef={dockRef} onSettled={onSettled} />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[minmax(0,1fr)_11rem] md:py-16 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:py-20">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={reducedMotion ? { duration: 0 } : { duration: 0.55 }}
-          className="relative z-10 max-w-3xl"
+          className="relative z-10 order-2 min-w-0 max-w-3xl md:order-1"
         >
           <BrandLockup dockRef={dockRef} showLockup={lockupVisible} size="hero" />
           <h1 id="hero-heading" className="mt-4 text-balance font-serif text-4xl leading-tight text-white md:text-5xl">
@@ -130,6 +123,17 @@ export function Hero() {
             </a>
           </motion.div>
         </motion.div>
+        <div className="order-1 flex flex-col items-center gap-4 md:order-2 md:items-stretch">
+          <div className="relative h-36 w-36 md:h-40 md:w-40 lg:mx-auto lg:h-52 lg:w-52">
+            <HeroButterfly
+              pointerRef={pointerRef}
+              scrollRef={scrollRef}
+              visible={heroInView}
+              awake={heroInView}
+            />
+          </div>
+          <HeroDepthCards />
+        </div>
       </div>
     </section>
   );
