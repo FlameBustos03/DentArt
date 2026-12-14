@@ -113,11 +113,10 @@ function ExtrudedButterfly({
     if (!float) {
       return;
     }
-    const pointer = pointerRef.current;
-    float.position.y = Math.sin(t * 1.05) * 0.045;
-    float.rotation.z = Math.sin(t * 0.7) * 0.035;
-    float.rotation.y = Math.sin(t * 0.45) * 0.06 + pointer.x * 0.12;
-    float.rotation.x = pointer.y * 0.08;
+    // The reserved circle owns the flight path. This group only flaps the wings.
+    void pointerRef;
+    float.position.set(0, 0, 0);
+    float.rotation.set(0, 0, 0);
   });
 
   return (

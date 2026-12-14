@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, MapPin, MessageCircle } from "lucide-react";
+import { ButterflyFlight } from "@/components/hero/ButterflyFlight";
 import { HeroButterfly } from "@/components/hero/HeroButterfly";
 import { useClinicLocation } from "@/components/LocationProvider";
 import { Button } from "@/components/ui/Button";
@@ -74,14 +75,14 @@ export function Hero() {
         </div>
         <div className="flex justify-center">
           <div id="hero-butterfly" className="butterfly-stage">
-            <div className="butterfly-flutter absolute inset-[12%]">
+            <ButterflyFlight>
               <HeroButterfly
                 pointerRef={pointerRef}
                 scrollRef={scrollRef}
                 visible={heroInView}
                 awake={heroInView}
               />
-            </div>
+            </ButterflyFlight>
           </div>
         </div>
       </div>
