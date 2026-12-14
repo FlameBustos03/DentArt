@@ -3,7 +3,22 @@ export function cn(...classes: Array<string | false | null | undefined>): string
 }
 
 export function scrollToId(id: string): void {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const target = document.getElementById(id);
+  if (!target) {
+    return;
+  }
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (target.hasAttribute("tabindex")) {
+    target.focus({ preventScroll: true });
+  }
+}
+
+export function shouldRestoreFocus(container: HTMLElement | null): boolean {
+  const active = document.activeElement;
+  if (!active || active === document.body) {
+    return true;
+  }
+  return Boolean(container?.contains(active));
 }
 
 /** Hash links work from inner routes such as /aviso-de-privacidad. */

@@ -11,7 +11,7 @@ import { UtilityBar } from "@/components/UtilityBar";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { bookingHref, navLinks, serviciosNavItems } from "@/data/mockData";
-import { cn } from "@/lib/utils";
+import { cn, shouldRestoreFocus } from "@/lib/utils";
 
 export interface NavbarProps {
   className?: string;
@@ -22,6 +22,7 @@ export function Navbar({ className }: NavbarProps) {
   const drawerId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const homeHref = pathname === "/" ? "#main-content" : "/#main-content";
   const agendarHref = bookingHref(pathname);
@@ -71,12 +72,15 @@ export function Navbar({ className }: NavbarProps) {
 
     document.addEventListener("keydown", onKeyDown);
     const menuButton = menuButtonRef.current;
+    const layer = layerRef.current;
 
     return () => {
       window.cancelAnimationFrame(frame);
       document.body.style.overflow = originalOverflow;
       document.removeEventListener("keydown", onKeyDown);
-      menuButton?.focus();
+      if (shouldRestoreFocus(layer)) {
+        menuButton?.focus({ preventScroll: true });
+      }
     };
   }, [open, drawerId]);
 
@@ -137,7 +141,7 @@ export function Navbar({ className }: NavbarProps) {
 
       <AnimatePresence>
         {open ? (
-          <div className="fixed inset-0 z-50 xl:hidden">
+          <div ref={layerRef} className="fixed inset-0 z-50 xl:hidden">
             <motion.button
               type="button"
               aria-label="Cerrar menú"

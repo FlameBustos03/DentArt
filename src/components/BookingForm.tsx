@@ -295,7 +295,12 @@ export function BookingForm() {
   };
 
   return (
-    <section id="booking" aria-labelledby="booking-heading" className="bg-ink-900 py-16 text-white md:py-20">
+    <section
+      id="booking"
+      tabIndex={-1}
+      aria-labelledby="booking-heading"
+      className="bg-ink-900 py-16 text-white focus-visible:shadow-none focus-visible:outline-none md:py-20"
+    >
       <div className="section-x">
         <Reveal>
           <p className="type-eyebrow-dark">Agenda</p>
