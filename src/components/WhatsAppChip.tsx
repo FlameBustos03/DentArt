@@ -23,7 +23,7 @@ function useHeroChipClearance() {
     const narrow = window.matchMedia(NARROW_QUERY);
 
     const measure = () => {
-      const targets = ["hero-emergency", "hero-location"]
+      const targets = ["hero-emergency", "hero-location", "hero-butterfly"]
         .map((id) => document.getElementById(id))
         .filter((el): el is HTMLElement => Boolean(el));
       if (targets.length === 0 || !narrow.matches) {
@@ -45,7 +45,7 @@ function useHeroChipClearance() {
     measure();
     const observer = new IntersectionObserver(measure, { threshold: [0, 0.25, 0.5, 1] });
     const resizeObserver = new ResizeObserver(measure);
-    for (const id of ["hero-emergency", "hero-location"]) {
+    for (const id of ["hero-emergency", "hero-location", "hero-butterfly"]) {
       const el = document.getElementById(id);
       if (!el) continue;
       observer.observe(el);
@@ -96,7 +96,7 @@ export function WhatsAppChip() {
       target="_blank"
       rel="noreferrer"
       aria-label={`WhatsApp ${clinicInfo.phoneDisplay}`}
-      className="fixed z-30 flex h-14 w-14 items-center justify-center rounded-full bg-lime-500 text-ink-900 shadow-lime md:hidden"
+      className="fixed z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#1B7A45] text-white ring-2 ring-white md:hidden"
       style={{
         left: "max(1rem, env(safe-area-inset-left, 0px))",
         bottom: "1rem",

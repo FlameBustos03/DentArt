@@ -64,7 +64,7 @@ function useHeroFabClearance(bannerVisible: boolean, open: boolean) {
     let safeArea = readSafeAreaBottom();
 
     const measure = () => {
-      const targets = [HERO_EMERGENCY_ID, "hero-location"]
+      const targets = [HERO_EMERGENCY_ID, "hero-location", "hero-butterfly"]
         .map((id) => document.getElementById(id))
         .filter((el): el is HTMLElement => Boolean(el));
       if (targets.length === 0 || !narrow.matches) {
@@ -95,7 +95,7 @@ function useHeroFabClearance(bannerVisible: boolean, open: boolean) {
     measure();
     const observer = new IntersectionObserver(measure, { threshold: [0, 0.25, 0.5, 1] });
     const resizeObserver = new ResizeObserver(measure);
-    for (const id of [HERO_EMERGENCY_ID, "hero-location"]) {
+    for (const id of [HERO_EMERGENCY_ID, "hero-location", "hero-butterfly"]) {
       const el = document.getElementById(id);
       if (!el) continue;
       observer.observe(el);
@@ -207,9 +207,9 @@ export function EmergencyFab() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-14 w-14 items-center justify-center gap-0 rounded-full bg-lime-500 text-sm uppercase tracking-[0.12em] text-ink-900 sm:w-auto sm:gap-2 sm:px-5"
+        className="inline-flex h-14 w-14 items-center justify-center gap-0 rounded-full bg-[#1B7A45] text-sm uppercase tracking-[0.12em] text-white ring-2 ring-white sm:w-auto sm:gap-2 sm:px-5"
       >
-        <Siren className="h-5 w-5 text-ink-900" aria-hidden="true" />
+        <Siren className="h-5 w-5 text-white" aria-hidden="true" />
         <span className="hidden sm:inline">Urgencia</span>
         <span className="sr-only sm:hidden">Abrir opciones de urgencia</span>
       </button>

@@ -1,9 +1,6 @@
 "use client";
 
 import type { Ref } from "react";
-import Image from "next/image";
-import { brandMarkAlt } from "@/data/mockData";
-import { brandLockupImage } from "@/lib/brandAssets";
 import { cn } from "@/lib/utils";
 
 export interface BrandLockupProps {
@@ -40,21 +37,22 @@ export function BrandLockup({
         data-lockup-d=""
         aria-hidden="true"
       />
-      {/* Always mounted so the heading keeps its accessible name and the PNG is
-          preloaded while the butterfly is still in flight. */}
-      <Image
-        src={brandLockupImage}
-        alt={brandMarkAlt}
-        fill
+      {/* Vector lockup. The box above is the same 1125×422 ratio as the old PNG,
+          so swapping the raster for this SVG does not move the header or footer. */}
+      {/* next/image rasterizes SVG and would put the halo back. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/dent-art-lockup.svg"
+        alt="Dent Art"
+        width={1125}
+        height={422}
         className={cn(
-          "bg-transparent object-contain object-left motion-safe:transition-opacity motion-safe:duration-300",
+          "absolute inset-0 h-full w-full bg-transparent object-contain object-left motion-safe:transition-opacity motion-safe:duration-300",
           // The flight only plays at lg+ with motion allowed (CinematicButterfly
           // settles immediately otherwise), so below lg and under reduced motion
           // the server-rendered lockup must not wait for hydration to show up.
           showLockup ? "opacity-100" : "opacity-0 max-lg:opacity-100 motion-reduce:opacity-100",
         )}
-        sizes={size === "hero" ? "(min-width: 1280px) 320px, (min-width: 1024px) 256px, (min-width: 768px) 192px, 144px" : "107px"}
-        priority
       />
     </span>
   );

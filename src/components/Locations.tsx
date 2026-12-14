@@ -57,18 +57,18 @@ export function Locations() {
     <section
       id="sedes"
       aria-labelledby="locations-heading"
-      className="relative z-0 isolate overflow-x-clip bg-ink-900 py-16 text-white md:py-20"
+      className="relative z-0 isolate overflow-x-clip bg-white py-16 text-ink-900 md:py-24"
     >
       <div className="section-x">
         <Reveal className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="type-eyebrow-dark">Sedes</p>
-            <h2 id="locations-heading" className="type-section mt-3 text-white">
+            <p className="type-eyebrow">Sedes</p>
+            <h2 id="locations-heading" className="type-section mt-3">
               Poza Rica y Villahermosa
             </h2>
-            <p className="mt-4 max-w-2xl text-base leading-[1.625rem] text-white/85">{locationsIntro}</p>
+            <p className="type-body mt-4 max-w-2xl">{locationsIntro}</p>
           </div>
-          <LocationSwitch tone="dark" className="max-w-full shrink sm:max-w-[20rem]" />
+          <LocationSwitch tone="light" className="max-w-full shrink sm:max-w-[20rem]" />
         </Reveal>
 
         <ul className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -83,7 +83,7 @@ export function Locations() {
                     "isolate min-w-0 overflow-hidden rounded-3xl border p-6 transition-colors",
                     selected
                       ? "border-lime-500 bg-mist shadow-sm"
-                      : "border-white/15 bg-white hover:border-lime-500/50",
+                      : "border-black/10 bg-white hover:border-lime-800/40",
                   )}
                 >
                   <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
