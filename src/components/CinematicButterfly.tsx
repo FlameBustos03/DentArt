@@ -212,12 +212,12 @@ export function CinematicButterfly({ targetRef, onSettled }: CinematicButterflyP
   // the lockup to dock, otherwise it slides underneath and vanishes.
   return (
     <motion.div
-      className="pointer-events-none absolute z-20"
+      className="pointer-events-none absolute left-0 top-0 z-20"
       style={{ width: flight.width, height: flight.height }}
-      initial={{ left: flight.start.x, top: flight.start.y, opacity: 1 }}
+      initial={{ x: flight.start.x, y: flight.start.y, opacity: 1 }}
       animate={{
-        left: [flight.start.x, flight.mid.x, flight.end.x],
-        top: [flight.start.y, flight.mid.y, flight.end.y],
+        x: [flight.start.x, flight.mid.x, flight.end.x],
+        y: [flight.start.y, flight.mid.y, flight.end.y],
       }}
       transition={{ duration: DURATION, times: [0, 0.42, 1], ease: [0.22, 0.72, 0.18, 1] }}
       onAnimationComplete={() => {
