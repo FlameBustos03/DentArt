@@ -10,8 +10,8 @@ import {
   consultationModes,
   DEFAULT_LOCATION_ID,
   getUpcomingBookingDates,
-  treatmentOptions,
 } from "@/data/mockData";
+import { sedeBookingChoices } from "@/data/sedes";
 import { BookingConsent, consentDescribedBy } from "@/components/BookingConsent";
 import { LocationSwitch } from "@/components/LocationSwitch";
 import { useClinicLocation } from "@/components/LocationProvider";
@@ -88,22 +88,19 @@ export function BookingForm() {
   const statusId = useId();
   const dates = useMemo(() => getUpcomingBookingDates(10), []);
   const selectedDate = dates.find((date) => date.iso === form.dateIso);
-  const selectedTreatment = treatmentOptions.find((item) => item.id === form.treatmentId);
+  const bookingChoices = sedeBookingChoices(locationId);
+  const selectedTreatment = bookingChoices.find((item) => item.id === form.treatmentId);
   const selectedSlot = selectedDate?.slots.find((slot) => slot.id === form.slotId);
   const selectedMode = consultationModes.find((item) => item.id === form.consultationMode);
 
   useEffect(() => {
     setForm((prev) => {
-      const nextLocation = prev.locationId === locationId ? prev.locationId : locationId;
-      const dropLaser = nextLocation !== "poza-rica" && prev.treatmentId === "consult-laser";
-      if (nextLocation === prev.locationId && !dropLaser) {
+      const offered = new Set(sedeBookingChoices(locationId).map((choice) => choice.id));
+      const treatmentId = offered.has(prev.treatmentId) ? prev.treatmentId : "";
+      if (prev.locationId === locationId && prev.treatmentId === treatmentId) {
         return prev;
       }
-      return {
-        ...prev,
-        locationId: nextLocation,
-        treatmentId: dropLaser ? "" : prev.treatmentId,
-      };
+      return { ...prev, locationId, treatmentId };
     });
   }, [locationId]);
 
@@ -246,7 +243,7 @@ export function BookingForm() {
       "Hola Dent Art, quiero agendar una cita.",
       "El formulario del sitio NO envió esta solicitud a la clínica; te la mando por WhatsApp.",
       selectedTreatment
-        ? `Servicio: ${selectedTreatment.name} (${selectedTreatment.durationMinutes} min)`
+        ? `Servicio: ${selectedTreatment.name}`
         : "",
       `Sede: ${location.city} · ${location.addressLines[0]}`,
       selectedMode ? `Modalidad: ${selectedMode.label}` : "",
@@ -376,9 +373,7 @@ export function BookingForm() {
                 <RequiredMark />
               </legend>
               <div className="grid gap-3 sm:grid-cols-2">
-                {treatmentOptions
-                  .filter((option) => option.id !== "consult-laser" || locationId === "poza-rica")
-                  .map((option) => {
+                {bookingChoices.map((option) => {
                   const selected = form.treatmentId === option.id;
                   return (
                     <label
@@ -402,12 +397,11 @@ export function BookingForm() {
                         }}
                       />
                       <span className="type-eyebrow">
-                        {option.specialty}
+                        {option.group}
                       </span>
                       <span className="type-card mt-1 block">{option.name}</span>
-                      <span className="type-body mt-2 block text-sm">{option.summary}</span>
-                      <span className="type-caption mt-3 block">
-                        {option.durationMinutes} minutos
+                      <span className="type-body mt-2 block text-sm">
+                        La duración se define en la valoración.
                       </span>
                     </label>
                   );

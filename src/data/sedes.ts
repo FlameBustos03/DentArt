@@ -17,6 +17,8 @@ export interface SedeConfig {
   name: string;                    // legal-visible name used in JSON-LD, H1/H2, footer and sede cards
   doctors: DoctorKey[];
   services: SedeServiceGroup[];
+  /** Hero WhatsApp label. Only these two strings are allowed. */
+  whatsappCta: "Escribir por WhatsApp" | "Emergencia por WhatsApp";
   /** Page-only text (NOT schema): shown only on this sede's page. */
   imagingNote?: string;
 }
@@ -26,6 +28,7 @@ export const SEDES: Record<LocationId, SedeConfig> = {
     slug: "poza-rica",
     name: "Dent Art Poza Rica",
     doctors: ["claudia", "arlette"],
+    whatsappCta: "Escribir por WhatsApp",
     services: [
       { id: "estetica", name: "Estética dental", items: ["Diseño de sonrisa", "Carillas", "Blanqueamiento", "Blanqueamiento con láser"] },
       { id: "general", name: "Odontología general", items: ["Limpieza dental", "Resinas", "Amalgamas", "Incrustaciones"] },
@@ -40,6 +43,7 @@ export const SEDES: Record<LocationId, SedeConfig> = {
     slug: "villahermosa",
     name: "Dent Art Villahermosa",
     doctors: ["claudia"],
+    whatsappCta: "Escribir por WhatsApp",
     // STRICT floor = only what sources tie to Villahermosa/Dra. Claudia (copy §3-D + mockData:63 láser terapéutico; copy §4 bio: diseño de sonrisa).
     // Julián must send the full list ("far fewer services"); add items here and the page + JSON-LD update together.
     services: [
@@ -53,6 +57,12 @@ export const DOCTORS: Record<DoctorKey, { name: string; honorificPrefix: string;
   claudia: { name: "Claudia Solís", honorificPrefix: "Dra.", jobTitle: "Estética dental y diseño de sonrisa", photo: "/team/dra-claudia-solis.webp", knowsAbout: ["Estética dental", "Diseño de sonrisa"] },
   arlette: { name: "Arlette Aquino", honorificPrefix: "Dra.", jobTitle: "Odontología general", approval: "pendiente" },
 };
+
+export function sedeBookingChoices(locationId: LocationId): { id: string; name: string; group: string }[] {
+  return SEDES[locationId].services.flatMap((group) =>
+    group.items.map((item) => ({ id: `${locationId}:${item}`, name: item, group: group.name })),
+  );
+}
 
 /** Visible until Julián confirms them. Not written into JSON-LD. */
 export const PENDING_MARKERS = {

@@ -17,6 +17,7 @@ import {
   heroSubhead,
   heroImages,
 } from "@/data/mockData";
+import { SEDES } from "@/data/sedes";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { buildWhatsAppUrl, scrollToId } from "@/lib/utils";
 
@@ -42,7 +43,7 @@ export function Hero() {
     return () => observer.disconnect();
   }, []);
   const reducedMotion = usePrefersReducedMotion();
-  const { location } = useClinicLocation();
+  const { location, locationId } = useClinicLocation();
   const whatsappHref = buildWhatsAppUrl(
     clinicInfo.whatsappNumber,
     `${emergencyPrefillMessage} ${location.city}.`,
@@ -125,7 +126,7 @@ export function Hero() {
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-lime-500/80 px-7 py-3.5 text-center text-xs uppercase tracking-[0.12em] text-white hover:bg-white/10 sm:w-auto sm:text-sm"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Emergencia por WhatsApp ({clinicInfo.phoneDisplay})
+              {SEDES[locationId].whatsappCta} ({clinicInfo.phoneDisplay})
             </a>
           </motion.div>
         </motion.div>
