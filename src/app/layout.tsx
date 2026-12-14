@@ -15,14 +15,17 @@ import "./globals.css";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-playfair",
-  display: "swap",
+  // optional: a late swap of this italic moves the hero heading ink and
+  // counts as CLS. If the preload misses first paint, the fallback stays.
+  display: "optional",
 });
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm-sans",
-  display: "swap",
+  display: "optional",
 });
 
 export const metadata: Metadata = {
