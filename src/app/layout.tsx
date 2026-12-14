@@ -21,7 +21,10 @@ const playfair = Playfair_Display({
   display: "optional",
   adjustFontFallback: false,
   fallback: ["Dent Art Serif Fallback", "Times New Roman", "Georgia"],
-  preload: true,
+  // Next 15 turns next/font preloads into React float hints that run after
+  // first paint and defeat font-display:optional. The @font-face in the
+  // stylesheet is enough; do not also preload.
+  preload: false,
 });
 
 const dmSans = DM_Sans({
@@ -30,7 +33,7 @@ const dmSans = DM_Sans({
   display: "optional",
   adjustFontFallback: false,
   fallback: ["Dent Art Sans Fallback", "Arial", "sans-serif"],
-  preload: true,
+  preload: false,
 });
 
 export const metadata: Metadata = {
