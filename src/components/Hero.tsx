@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { BrandLockup } from "@/components/BrandLockup";
 import { CinematicButterfly } from "@/components/CinematicButterfly";
+import { HeroButterfly } from "@/components/hero/HeroButterfly";
 import { HeroDepthCards } from "@/components/hero/HeroDepthCards";
 import { LocationSwitch } from "@/components/LocationSwitch";
 import { useClinicLocation } from "@/components/LocationProvider";
@@ -21,8 +22,25 @@ import { buildWhatsAppUrl, scrollToId } from "@/lib/utils";
 
 export function Hero() {
   const dockRef = useRef<HTMLSpanElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const scrollRef = useRef(0);
   const [lockupVisible, setLockupVisible] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
   const onSettled = useCallback(() => setLockupVisible(true), []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroInView(entry.isIntersecting),
+      { rootMargin: "200px" },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
   const reducedMotion = usePrefersReducedMotion();
   const { location } = useClinicLocation();
   const whatsappHref = buildWhatsAppUrl(
@@ -32,6 +50,7 @@ export function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="hero-heading"
       className="relative isolate overflow-hidden bg-ink-900 text-white"
     >
@@ -48,6 +67,12 @@ export function Hero() {
       <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
 
       <HeroDepthCards />
+      <HeroButterfly
+        pointerRef={pointerRef}
+        scrollRef={scrollRef}
+        visible={heroInView}
+        awake={heroInView}
+      />
       <CinematicButterfly targetRef={dockRef} onSettled={onSettled} />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
