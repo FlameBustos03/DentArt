@@ -90,7 +90,7 @@ export function Navbar({ className }: NavbarProps) {
 
       <div className="glass-nav">
         <div className="section-x flex h-16 items-center justify-between gap-3">
-          <a href={homeHref} className="group min-w-0">
+          <a href={homeHref} className="group min-w-0 shrink">
             <BrandLockup size="nav" />
           </a>
 
@@ -119,7 +119,7 @@ export function Navbar({ className }: NavbarProps) {
             )}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <ButtonLink href={agendarHref} variant="primary" size="sm" className="whitespace-nowrap">
               Agendar
             </ButtonLink>
@@ -127,7 +127,7 @@ export function Navbar({ className }: NavbarProps) {
               ref={menuButtonRef}
               variant="ghost"
               size="sm"
-              className="!px-2.5 xl:hidden"
+              className="!h-11 !w-11 shrink-0 !px-0 xl:hidden"
               aria-expanded={open}
               aria-controls={drawerId}
               onClick={() => setOpen(true)}

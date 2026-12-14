@@ -38,6 +38,7 @@ export function LocationSwitch({ className, tone = "light" }: LocationSwitchProp
 
   return (
     <div
+      id={tone === "hero" ? "hero-location" : undefined}
       role="radiogroup"
       aria-label="Sede"
       className={cn(
