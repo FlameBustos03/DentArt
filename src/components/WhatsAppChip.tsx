@@ -23,7 +23,7 @@ function useHeroChipClearance() {
     const narrow = window.matchMedia(NARROW_QUERY);
 
     const measure = () => {
-      const targets = ["hero-emergency", "hero-location"]
+      const targets = ["hero-emergency", "hero-location", "hero-butterfly"]
         .map((id) => document.getElementById(id))
         .filter((el): el is HTMLElement => Boolean(el));
       if (targets.length === 0 || !narrow.matches) {
@@ -45,7 +45,7 @@ function useHeroChipClearance() {
     measure();
     const observer = new IntersectionObserver(measure, { threshold: [0, 0.25, 0.5, 1] });
     const resizeObserver = new ResizeObserver(measure);
-    for (const id of ["hero-emergency", "hero-location"]) {
+    for (const id of ["hero-emergency", "hero-location", "hero-butterfly"]) {
       const el = document.getElementById(id);
       if (!el) continue;
       observer.observe(el);

@@ -73,7 +73,7 @@ export function Hero() {
           <p className="mt-4 max-w-[60ch] text-sm text-white/70">{clinicHoursLabel}</p>
         </div>
         <div className="flex justify-center">
-          <div className="butterfly-stage">
+          <div id="hero-butterfly" className="butterfly-stage">
             <div className="butterfly-flutter absolute inset-[12%]">
               <HeroButterfly
                 pointerRef={pointerRef}
