@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, MessageCircle, Phone } from "lucide-react";
 import {
   clinicHoursLabel,
   clinicHoursNote,
@@ -197,6 +197,7 @@ export function BookingForm() {
   const buildBookingMessage = (consentedAt: Date) => {
     const lines = [
       "Hola Dent Art, quiero agendar una cita.",
+      "El formulario del sitio NO envió esta solicitud a la clínica; te la mando por WhatsApp.",
       selectedTreatment
         ? `Servicio: ${selectedTreatment.name} (${selectedTreatment.durationMinutes} min)`
         : "",
@@ -628,11 +629,12 @@ export function BookingForm() {
         </form>
       </div>
 
-      <Modal open={successOpen} title="Continúa en WhatsApp" onClose={resetBooking}>
+      <Modal open={successOpen} title="Esta solicitud no se envió a la clínica" onClose={resetBooking}>
         <div className="space-y-4 text-black/70">
-          <p className="flex items-center gap-2 text-ink-900">
-            <CheckCircle2 className="h-5 w-5 text-lime-800" aria-hidden="true" />
-            Tu solicitud quedó lista en WhatsApp — solo falta que presiones enviar.
+          <p className="flex items-start gap-2 text-ink-900">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-lime-800" aria-hidden="true" />
+            El formulario no llega a recepción. Abrimos WhatsApp con tu solicitud; la clínica
+            la ve solo cuando tú presionas enviar.
           </p>
           <ul className="space-y-1 text-sm">
             <li>
@@ -654,8 +656,8 @@ export function BookingForm() {
             </li>
           </ul>
           <p>
-            El consultorio responde por ese chat para confirmar tu horario según disponibilidad.
-            ¿No se abrió WhatsApp?
+            ¿No se abrió WhatsApp? Ábrelo aquí, o llama al {clinicInfo.phoneDisplay}. El
+            consultorio confirma el horario por ese chat, según disponibilidad.
           </p>
           <div className="flex flex-wrap gap-3">
             <a
@@ -667,13 +669,17 @@ export function BookingForm() {
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Abrir WhatsApp
             </a>
+            <a
+              href={`tel:${clinicInfo.phoneTel}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-black/20 px-5 text-sm font-medium text-ink-900 hover:border-lime-800"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              Llamar
+            </a>
             <Button variant="ghost" onClick={resetBooking}>
               Agendar otra cita
             </Button>
           </div>
-          <p className="text-sm">
-            Si es una urgencia, llama o manda WhatsApp al {clinicInfo.phoneDisplay}.
-          </p>
         </div>
       </Modal>
     </section>
