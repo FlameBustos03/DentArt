@@ -34,6 +34,13 @@ import type {
   TrustBadge,
   VisualizerCase,
 } from "@/types";
+import {
+  dentaliaLogo,
+  dentegraLogo,
+  homeDepotLogo,
+  liverpoolLogo,
+  sectorPetroleroLogo,
+} from "@/lib/partnerAssets";
 
 export const DEFAULT_LOCATION_ID: LocationId = "poza-rica";
 
@@ -258,13 +265,13 @@ export const insurers: Insurer[] = [
     id: "dentegra",
     name: "Dentegra",
     caption: "Incluye odontopediatría · Pregunta por tu cobertura al agendar.",
-    logoSrc: "/partners/dentegra.png",
+    logo: dentegraLogo,
   },
   {
     id: "dentalia",
     name: "Dentalia",
     caption: "Aceptamos Dentalia · Las prestaciones incluidas dependen de tu plan vigente.",
-    logoSrc: "/partners/dentalia.png",
+    logo: dentaliaLogo,
   },
 ];
 
@@ -283,21 +290,21 @@ export const corporatePlans: CorporatePlan[] = [
     name: "Home Depot",
     note: "Home Depot — según convenio vigente",
     variant: "logo",
-    logoSrc: "/partners/home-depot.png",
+    logo: homeDepotLogo,
   },
   {
     id: "liverpool",
     name: "Liverpool",
     note: "Liverpool — según convenio vigente",
     variant: "logo",
-    logoSrc: "/partners/liverpool.png",
+    logo: liverpoolLogo,
   },
   {
     id: "sector-petrolero",
     name: "Sector Petrolero",
     note: "Sector Petrolero — según convenio vigente",
     variant: "logo",
-    logoSrc: "/partners/sector-petrolero.webp",
+    logo: sectorPetroleroLogo,
   },
 ];
 
