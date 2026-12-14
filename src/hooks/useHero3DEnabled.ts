@@ -24,10 +24,9 @@ export function useHero3DEnabled(): Hero3DMode {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop = window.matchMedia("(min-width: 1024px)");
 
     const resolve = () => {
-      if (reduced.matches || !desktop.matches || !supportsWebGL()) {
+      if (reduced.matches || !supportsWebGL()) {
         setMode("fallback");
         return;
       }
@@ -36,10 +35,8 @@ export function useHero3DEnabled(): Hero3DMode {
 
     resolve();
     reduced.addEventListener("change", resolve);
-    desktop.addEventListener("change", resolve);
     return () => {
       reduced.removeEventListener("change", resolve);
-      desktop.removeEventListener("change", resolve);
     };
   }, []);
 

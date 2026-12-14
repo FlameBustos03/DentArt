@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import dynamic from "next/dynamic";
 import { ButterflyFallback } from "@/components/hero/ButterflyFallback";
 import { WebGLBoundary } from "@/components/hero/WebGLBoundary";
@@ -22,16 +22,7 @@ export function HeroButterfly({ className, ...sceneProps }: HeroButterflyProps) 
   const mode = useHero3DEnabled();
   const showCanvas = mode === "webgl";
   const slotRef = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(true);
   useAmbientEdgeSlot(slotRef, showCanvas ? "webgl" : mode);
-
-  useEffect(() => {
-    if (!showCanvas) {
-      return;
-    }
-    const timer = window.setTimeout(() => setPlaying(false), 4000);
-    return () => window.clearTimeout(timer);
-  }, [showCanvas]);
 
   return (
     <div
@@ -46,7 +37,7 @@ export function HeroButterfly({ className, ...sceneProps }: HeroButterflyProps) 
     >
       {showCanvas ? (
         <WebGLBoundary fallback={<ButterflyFallback />}>
-          <ButterflyScene {...sceneProps} awake={sceneProps.awake && playing} />
+          <ButterflyScene {...sceneProps} />
         </WebGLBoundary>
       ) : (
         <ButterflyFallback />
