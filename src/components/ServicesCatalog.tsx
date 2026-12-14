@@ -3,7 +3,8 @@
 import { useState, type ComponentType, type SVGProps } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Layers, SmilePlus, Sparkles, Zap } from "lucide-react";
-import { serviceGroups, serviceModalRows } from "@/data/mockData";
+import { PENDING_MARKERS, SEDES } from "@/data/sedes";
+import { useClinicLocation } from "@/components/LocationProvider";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ServiceGlyph } from "@/components/ui/ServiceGlyph";
@@ -14,12 +15,16 @@ const GROUP_ICONS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   estetica: Sparkles,
   general: SmilePlus,
   protesis: Layers,
+  imagen: Zap,
   laser: Zap,
 };
 
 export function ServicesCatalog() {
   const [open, setOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const { locationId } = useClinicLocation();
+  const groups = SEDES[locationId].services;
+  const rows = groups.flatMap((group) => group.items.map((name) => ({ group: group.name, name })));
 
   return (
     <section id="servicios" aria-labelledby="services-heading" className="bg-white py-16 md:py-20">
@@ -47,7 +52,7 @@ export function ServicesCatalog() {
         </p>
 
         <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {serviceGroups.map((group, index) => {
+          {groups.map((group, index) => {
             const Icon = GROUP_ICONS[group.id] ?? Sparkles;
             return (
               <motion.li
@@ -71,7 +76,9 @@ export function ServicesCatalog() {
                         </li>
                       ))}
                     </ul>
-                    {group.note ? <p className="type-caption mt-5">{group.note}</p> : null}
+                    {locationId === "villahermosa" ? (
+                      <p className="type-caption mt-5">{PENDING_MARKERS.villahermosaServices}</p>
+                    ) : null}
                   </div>
                 </TiltCard>
               </motion.li>
@@ -91,7 +98,7 @@ export function ServicesCatalog() {
 
       <Modal open={open} title="Catálogo de servicios" onClose={() => setOpen(false)}>
         <ol className="divide-y divide-black/10 text-sm">
-          {serviceModalRows.map((row, index) => (
+          {rows.map((row, index) => (
             <li key={`${row.group}-${row.name}`} className="flex items-baseline gap-3 py-2.5">
               <span className="w-6 shrink-0 text-black/70">{index + 1}</span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
