@@ -124,7 +124,7 @@ export const footerSitemap: NavLink[] = [
   { id: "seguros", label: "Seguros", href: "/seguros" },
   { id: "contacto", label: "Contacto", href: "/contacto" },
   { id: "booking", label: "Agendar", href: BOOKING_HREF },
-  { id: "aviso-privacidad", label: "Aviso de Privacidad", href: "/#aviso-privacidad" },
+  { id: "aviso-privacidad", label: "Aviso de Privacidad", href: "/aviso-de-privacidad" },
 ];
 
 export const testimonialsEyebrow = "Pacientes Dent Art";

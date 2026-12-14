@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { PrivacyNoticeLink } from "@/components/PrivacyNoticeLink";
+import Link from "next/link";
 import { useCookieConsent } from "@/components/CookieConsentProvider";
 
 const CHOICE_BUTTON =
@@ -62,9 +62,12 @@ export function CookieBanner() {
           Este sitio solo usa cookies técnicas para funcionar. Usamos solo cookies necesarias. Si aceptas,
           podríamos usar medición anónima en el futuro. Aceptar o rechazar guarda tu elección sobre cookies
           opcionales.{" "}
-          <PrivacyNoticeLink className="inline-flex min-h-11 items-center font-medium text-lime-800 underline decoration-2 underline-offset-4">
+          <Link
+            href="/aviso-de-privacidad"
+            className="inline-flex min-h-11 items-center font-medium text-lime-800 underline decoration-2 underline-offset-4"
+          >
             Aviso de Privacidad
-          </PrivacyNoticeLink>
+          </Link>
         </p>
         <div className="grid min-w-0 grid-cols-2 gap-2 sm:w-72 sm:shrink-0">
           <button type="button" className={CHOICE_BUTTON} onClick={accept}>
