@@ -93,7 +93,18 @@ export function BookingForm() {
   const selectedMode = consultationModes.find((item) => item.id === form.consultationMode);
 
   useEffect(() => {
-    setForm((prev) => (prev.locationId === locationId ? prev : { ...prev, locationId }));
+    setForm((prev) => {
+      const nextLocation = prev.locationId === locationId ? prev.locationId : locationId;
+      const dropLaser = nextLocation !== "poza-rica" && prev.treatmentId === "consult-laser";
+      if (nextLocation === prev.locationId && !dropLaser) {
+        return prev;
+      }
+      return {
+        ...prev,
+        locationId: nextLocation,
+        treatmentId: dropLaser ? "" : prev.treatmentId,
+      };
+    });
   }, [locationId]);
 
   // Track the last step we focused for instead of a "skip first run" flag:
@@ -365,7 +376,9 @@ export function BookingForm() {
                 <RequiredMark />
               </legend>
               <div className="grid gap-3 sm:grid-cols-2">
-                {treatmentOptions.map((option) => {
+                {treatmentOptions
+                  .filter((option) => option.id !== "consult-laser" || locationId === "poza-rica")
+                  .map((option) => {
                   const selected = form.treatmentId === option.id;
                   return (
                     <label

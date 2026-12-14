@@ -1,18 +1,18 @@
-import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { PageSection } from "@/components/PageSection";
 import { Accordion } from "@/components/ui/Accordion";
+import { JsonLd } from "@/components/JsonLd";
 import { pacientesCopy, pacientesFaqs } from "@/data/phase3";
+import { buildRouteGraph } from "@/lib/jsonld";
+import { routeMetadata } from "@/lib/routeMetadata";
 
-export const metadata: Metadata = {
-  title: pacientesCopy.metaTitle,
-  description: pacientesCopy.metaDescription,
-};
+export const metadata = routeMetadata("/pacientes");
 
 export default function PacientesPage() {
   return (
     <main id="main-content">
+      <JsonLd data={buildRouteGraph("/pacientes")} />
       <PageHero
         eyebrow={pacientesCopy.eyebrow}
         title={pacientesCopy.h1}

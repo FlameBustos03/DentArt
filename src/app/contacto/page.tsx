@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { Hours } from "@/components/Hours";
@@ -8,19 +7,20 @@ import { PageSection } from "@/components/PageSection";
 import { SocialIconLink } from "@/components/SocialIconLink";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { clinicInfo, getLocationById, socialLinks } from "@/data/mockData";
+import { JsonLd } from "@/components/JsonLd";
 import { contactoCopy } from "@/data/phase3";
+import { buildRouteGraph } from "@/lib/jsonld";
+import { routeMetadata } from "@/lib/routeMetadata";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: contactoCopy.metaTitle,
-  description: contactoCopy.metaDescription,
-};
+export const metadata = routeMetadata("/contacto");
 
 export default function ContactoPage() {
   const whatsappHref = buildWhatsAppUrl(clinicInfo.whatsappNumber, "Hola Dent Art, quiero información.");
 
   return (
     <main id="main-content">
+      <JsonLd data={buildRouteGraph("/contacto")} />
       <PageHero eyebrow={contactoCopy.eyebrow} title={contactoCopy.h1} lead={contactoCopy.lead} />
 
       <Hours

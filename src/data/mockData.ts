@@ -69,7 +69,7 @@ export const locations: ClinicLocation[] = [
     addressLines: ["Ermitaño 9, mz 22, Valle del Jaguar", "Villahermosa, Tabasco"],
     mapQuery: "Ermitaño 9 manzana 22 Valle del Jaguar, Villahermosa, Tabasco, Mexico",
     mapTitle: "Mapa: Villahermosa — Dent Art",
-    teamCapacity: "Solo Dra. Claudia Solís · ~1 año · láser terapéutico · servicios completos",
+    teamCapacity: "1 unidad dental · Láser terapéutico",
   },
 ];
 
@@ -81,7 +81,7 @@ export const clinicInfo: ClinicInfo = {
   name: "Dent Art",
   slogan: "Atrévete a Sonreír",
   tagline: "Atención dental cercana y profesional en Poza Rica y Villahermosa.",
-  phoneDisplay: "782 210 8172",
+  phoneDisplay: "+52 782 210 8172",
   phoneTel: "+527822108172",
   whatsappNumber: "527822108172",
   email: "DentArt@gmail.com",
@@ -124,6 +124,8 @@ export const footerSitemap: NavLink[] = [
   { id: "seguros", label: "Seguros", href: "/seguros" },
   { id: "contacto", label: "Contacto", href: "/contacto" },
   { id: "booking", label: "Agendar", href: BOOKING_HREF },
+  { id: "poza-rica", label: "Dentista en Poza Rica", href: "/sedes/poza-rica" },
+  { id: "villahermosa", label: "Dentista en Villahermosa", href: "/sedes/villahermosa" },
   { id: "aviso-privacidad", label: "Aviso de Privacidad", href: "/aviso-de-privacidad" },
 ];
 
@@ -182,8 +184,8 @@ export const clinicalTeams: ClinicalTeam[] = [
   {
     locationId: "villahermosa",
     city: "Villahermosa",
-    capacity: "Solo Dra. Claudia Solís · ~1 año · láser terapéutico · servicios completos",
-    body: "Sede reciente · equipo de vanguardia · láser terapéutico",
+    capacity: "1 unidad dental · Láser terapéutico",
+    body: "Sede reciente. Lista de servicios de Villahermosa: pendiente de confirmar. Hoy publicamos diseño de sonrisa y láser terapéutico.",
     members: [
       {
         name: "Dra. Claudia Solís",
@@ -216,7 +218,7 @@ export const leadClinician: LeadClinician = {
   role: "Cirujana dentista · Estética dental y diseño de sonrisa · Dent Art",
   blurb: [
     "La Dra. Claudia Solís es egresada de la Facultad de Odontología de la Universidad Veracruzana, Campus Poza Rica–Tuxpan, titulada por CENEVAL con promedio de 9.8. Su formación continua incluye diversos cursos clínicos y dos diplomados: Ortopedia Maxilar y Diseño de Sonrisa. Actualmente está por ingresar a la especialidad de Ortodoncia en la Universidad Juárez Autónoma de Tabasco (UJAT).",
-    "Dirige las dos sedes de Dent Art. En Poza Rica atiende en el consultorio de origen; la sede de Villahermosa, abierta hace un año, cuenta con equipo de vanguardia y todos los servicios, incluido el láser terapéutico.",
+    "Dirige las dos sedes de Dent Art. En Poza Rica atiende en el consultorio de origen. La sede de Villahermosa abrió hace cerca de un año. La lista completa de servicios de esa sede está pendiente de confirmar.",
     "Si es tu primera visita, espera una conversación sobre tu motivo de consulta, una revisión cuidadosa y recomendaciones claras. Los resultados varían de persona a persona; el plan se define después de la evaluación profesional.",
   ],
   credentials: [
@@ -256,7 +258,7 @@ export const serviceGroups: ServiceGroup[] = [
     id: "laser",
     name: "Láser",
     items: ["Terapéutico", "Blanqueamiento", "Anestesia"],
-    note: "El láser no sustituye el diagnóstico clínico.",
+    note: "Solo en Poza Rica: blanqueamiento con láser, rayos X digital y láser como apoyo en anestesia. Láser terapéutico está en Villahermosa. La lista completa de Villahermosa está pendiente de confirmar.",
   },
 ];
 
@@ -330,7 +332,7 @@ export const socialLinks = [
 ] as const;
 
 export const medicalDisclaimer =
-  "La información de este sitio es de carácter general e informativo sobre servicios odontológicos de Dent Art. No sustituye la consulta, diagnóstico ni tratamiento profesional. Los resultados varían según cada paciente. Coberturas de seguros y planes empresariales sujetas a vigencia y condiciones del plan. Ante urgencia dental, contacta al consultorio (782 210 8172) o a servicios de emergencia locales.";
+  "La información de este sitio es de carácter general e informativo sobre servicios odontológicos de Dent Art. No sustituye la consulta, diagnóstico ni tratamiento profesional. Los resultados varían según cada paciente. Coberturas de seguros y planes empresariales sujetas a vigencia y condiciones del plan. Ante urgencia dental, contacta al consultorio (+52 782 210 8172) o a servicios de emergencia locales.";
 
 export const mediaOutlets: MediaOutlet[] = [
   { id: "tv", name: "As Seen On TV", caption: "National broadcast features" },
@@ -769,14 +771,14 @@ export const faqs: FAQItem[] = [
     category: "procedures",
     question: "¿Cómo agendo una cita?",
     answer:
-      "Usa el formulario de esta página o escríbenos por WhatsApp al 782 210 8172. Indica la sede (Poza Rica o Villahermosa) y el motivo de consulta. Confirmamos horario según disponibilidad.",
+      "Usa el formulario de esta página o escríbenos por WhatsApp al +52 782 210 8172. Indica la sede (Poza Rica o Villahermosa) y el motivo de consulta. Confirmamos horario según disponibilidad.",
   },
   {
     id: "urgencia",
     category: "procedures",
     question: "¿Qué hago si es una urgencia?",
     answer:
-      "Llama o manda WhatsApp al 782 210 8172. Valoramos dolor, trauma o una restauración fracturada y te indicamos si puedes acudir a la sede o si conviene un servicio de urgencias hospitalario.",
+      "Llama o manda WhatsApp al +52 782 210 8172. Valoramos dolor, trauma o una restauración fracturada y te indicamos si puedes acudir a la sede o si conviene un servicio de urgencias hospitalario.",
   },
   {
     id: "seguros",
@@ -790,7 +792,7 @@ export const faqs: FAQItem[] = [
     category: "procedures",
     question: "¿El láser dental sustituye el diagnóstico?",
     answer:
-      "No. El láser terapéutico, de blanqueamiento o de anestesia es un apoyo al tratamiento. El diagnóstico y el plan se definen en la exploración clínica, no por el uso del láser.",
+      "No. El láser es un apoyo al tratamiento cuando está indicado. El blanqueamiento con láser, los rayos X digitales y el láser como apoyo en anestesia se ofrecen en Poza Rica. El diagnóstico y el plan se definen en la exploración clínica.",
   },
   {
     id: "horarios",

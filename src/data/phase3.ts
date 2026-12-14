@@ -129,7 +129,7 @@ export const servicePageGroups: ServiceGroup[] = [
       {
         name: "Láser terapéutico, blanqueamiento y apoyo en anestesia",
         benefit: "Tecnología de apoyo para mayor confort en procedimientos seleccionados.",
-        body: "Usamos láser como complemento en protocolos terapéuticos, blanqueamiento y apoyo anestésico cuando está indicado.",
+        body: "El blanqueamiento con láser y el láser como apoyo en anestesia son solo en Poza Rica. El láser terapéutico está en Villahermosa. La lista completa de esa sede está pendiente de confirmar.",
       },
     ],
     disclaimer:
@@ -158,7 +158,7 @@ export const pacientesCopy = {
   tips: [
     "Llega unos minutos antes para registro.",
     "Si usas Dentalia, Dentegra u otro convenio, indícalo al agendar.",
-    "Urgencias: escríbenos por WhatsApp al 782 210 8172.",
+    "Urgencias: escríbenos por WhatsApp al +52 782 210 8172.",
   ],
   faqH2: "Preguntas frecuentes",
   primaryCta: { label: "Agendar mi cita", href: BOOKING_HREF } satisfies PageCta,
@@ -211,7 +211,7 @@ export const segurosCopy = {
   ],
   primaryCta: { label: "Agendar con mi seguro", href: BOOKING_HREF } satisfies PageCta,
   secondaryCta: {
-    label: "WhatsApp 782 210 8172",
+    label: "WhatsApp +52 782 210 8172",
     href: `https://wa.me/${clinicInfo.whatsappNumber}`,
     external: true,
   } satisfies PageCta,
@@ -240,7 +240,7 @@ export const contactoCopy = {
       id: "villahermosa" as const,
       heading: "Villahermosa, Tabasco",
       address: "Ermitaño 9, mz 22, Valle del Jaguar, Villahermosa",
-      capacity: "Solo Dra. Claudia Solís · ~1 año · láser terapéutico · servicios completos",
+      capacity: "1 unidad dental · Láser terapéutico. Lista de servicios: pendiente de confirmar",
     },
   ],
   formTitle: "Escríbenos",
@@ -269,13 +269,13 @@ export const contactoCopy = {
   ],
   submit: "Enviar",
   errorTitle: "No pudimos enviar",
-  errorBody: "Intenta de nuevo o escríbenos al 782 210 8172.",
+  errorBody: "Intenta de nuevo o escríbenos al +52 782 210 8172.",
   privacy: "Al enviar, aceptas que Dent Art use estos datos solo para contactarte sobre tu consulta.",
   successTitle: "Continúa por WhatsApp o llamada",
   successBody:
-    "Este formulario web aún no envía el mensaje a la clínica. Para que el equipo lo reciba, continúa por WhatsApp o llama al 782 210 8172.",
+    "Este formulario web aún no envía el mensaje a la clínica. Para que el equipo lo reciba, continúa por WhatsApp o llama al +52 782 210 8172.",
   successWhatsApp: "Abrir WhatsApp",
-  successCall: "Llamar 782 210 8172",
+  successCall: "Llamar +52 782 210 8172",
   altBooking: { label: "Agendar en línea", href: BOOKING_HREF } satisfies PageCta,
   altEmergency: {
     label: "Emergencia WhatsApp",

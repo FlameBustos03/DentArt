@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { BadgeCheck, FileCheck2 } from "lucide-react";
 import { clinicalTeams, leadClinician } from "@/data/mockData";
+import { PENDING_MARKERS } from "@/data/sedes";
 import { Reveal } from "@/components/ui/Reveal";
 import type { TeamMember } from "@/types";
 
@@ -32,6 +33,11 @@ function ClinicianRow({ member }: { member: TeamMember }) {
             Foto, institución y cédula: pendiente de confirmar
           </span>
         )}
+        {member.name.includes("Arlette") ? (
+          <span className="mt-1 block text-pretty text-xs leading-5 text-ink-800">
+            {PENDING_MARKERS.arletteApproval}
+          </span>
+        ) : null}
       </span>
     </li>
   );

@@ -1,18 +1,18 @@
-import type { Metadata } from "next";
 import { MapPin } from "lucide-react";
 import { ClinicianProfile } from "@/components/Team";
 import { PageHero } from "@/components/PageHero";
 import { PageSection } from "@/components/PageSection";
+import { JsonLd } from "@/components/JsonLd";
 import { nosotrosCopy } from "@/data/phase3";
+import { buildRouteGraph } from "@/lib/jsonld";
+import { routeMetadata } from "@/lib/routeMetadata";
 
-export const metadata: Metadata = {
-  title: nosotrosCopy.metaTitle,
-  description: nosotrosCopy.metaDescription,
-};
+export const metadata = routeMetadata("/nosotros");
 
 export default function NosotrosPage() {
   return (
     <main id="main-content">
+      <JsonLd data={buildRouteGraph("/nosotros")} />
       <PageHero
         eyebrow={nosotrosCopy.eyebrow}
         title={nosotrosCopy.h1}
