@@ -64,7 +64,7 @@ function useHeroFabClearance(bannerVisible: boolean, open: boolean) {
     let safeArea = readSafeAreaBottom();
 
     const measure = () => {
-      const targets = [HERO_EMERGENCY_ID, "hero-location"]
+      const targets = [HERO_EMERGENCY_ID, "hero-location", "hero-butterfly"]
         .map((id) => document.getElementById(id))
         .filter((el): el is HTMLElement => Boolean(el));
       if (targets.length === 0 || !narrow.matches) {
@@ -95,7 +95,7 @@ function useHeroFabClearance(bannerVisible: boolean, open: boolean) {
     measure();
     const observer = new IntersectionObserver(measure, { threshold: [0, 0.25, 0.5, 1] });
     const resizeObserver = new ResizeObserver(measure);
-    for (const id of [HERO_EMERGENCY_ID, "hero-location"]) {
+    for (const id of [HERO_EMERGENCY_ID, "hero-location", "hero-butterfly"]) {
       const el = document.getElementById(id);
       if (!el) continue;
       observer.observe(el);
