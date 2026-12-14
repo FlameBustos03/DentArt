@@ -115,13 +115,12 @@ export function Testimonials() {
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
-      <div className="flex items-center gap-0" role="tablist" aria-label="Páginas de reseñas">
+      <div className="flex items-center gap-0" role="group" aria-label="Páginas de reseñas">
         {Array.from({ length: pageCount }).map((_, itemIndex) => (
           <button
             key={`resenas-page-${itemIndex}`}
             type="button"
-            role="tab"
-            aria-selected={itemIndex === safePage}
+            aria-current={itemIndex === safePage ? "true" : undefined}
             aria-label={`Mostrar reseñas, página ${itemIndex + 1}`}
             className="flex h-11 w-11 items-center justify-center rounded-full"
             onClick={() => setPage(itemIndex)}
@@ -149,6 +148,7 @@ export function Testimonials() {
           <p className="mt-4 max-w-2xl text-base leading-[1.625rem] text-white/85">{testimonialsIntro}</p>
         </Reveal>
 
+        {/* `initial={false}` keeps the first page in the server HTML. Page changes still animate. */}
         <div className="mt-8" aria-describedby={statusId}>
           {reducedMotion ? (
             cards
