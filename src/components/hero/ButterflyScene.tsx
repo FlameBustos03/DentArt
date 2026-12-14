@@ -192,6 +192,64 @@ function shadowTexture() {
   return texture;
 }
 
+const TRAIL_COUNT = 20;
+const GLINT_COUNT = 2;
+const SPARK_COUNT = TRAIL_COUNT + GLINT_COUNT;
+
+const sparkPalette = new Float32Array(9);
+{
+  const lime = new THREE.Color("#86C30E");
+  const accent = new THREE.Color("#2ECC71");
+  const warm = new THREE.Color("#FFF4D0");
+  sparkPalette.set([lime.r, lime.g, lime.b, accent.r, accent.g, accent.b, warm.r, warm.g, warm.b]);
+}
+
+function makeSparkles() {
+  const positions = new Float32Array(SPARK_COUNT * 3);
+  const colors = new Float32Array(SPARK_COUNT * 3);
+  const sizes = new Float32Array(SPARK_COUNT);
+  const life = new Float32Array(SPARK_COUNT);
+  const maxLife = new Float32Array(SPARK_COUNT);
+  const vx = new Float32Array(SPARK_COUNT);
+  const vy = new Float32Array(SPARK_COUNT);
+  const size0 = new Float32Array(SPARK_COUNT);
+  const phase = new Float32Array(SPARK_COUNT);
+  const tint = new Uint8Array(SPARK_COUNT);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+  const material = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+      attribute vec3 color;
+      attribute float aSize;
+      varying vec3 vColor;
+      void main() {
+        vColor = color;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      void main() {
+        vec2 p = gl_PointCoord - vec2(0.5);
+        float d = dot(p, p);
+        if (d > 0.25) discard;
+        float glow = smoothstep(0.25, 0.0, d);
+        gl_FragColor = vec4(vColor * glow, 1.0);
+      }
+    `,
+  });
+  const points = new THREE.Points(geometry, material);
+  points.frustumCulled = false;
+  return { positions, colors, sizes, life, maxLife, vx, vy, size0, phase, tint, geometry, points };
+}
+
 function ExtrudedButterfly({ wingRig }: { wingRig: WingRigId }) {
   const pattern = useFlightPattern();
   const { size, gl } = useThree();
@@ -205,7 +263,19 @@ function ExtrudedButterfly({ wingRig }: { wingRig: WingRigId }) {
   const poseA = useRef<FlightPose>({ x: 0, y: 0, angleFromUp: 0, curvature: 0 });
   const poseB = useRef<FlightPose>({ x: 0, y: 0, angleFromUp: 0, curvature: 0 });
   const flap = useRef<FlapSample>({ stroke: 0, bob: 0 });
-  const motion = useRef({ time: 0, elapsed: 0, heading: 0, bank: 0 });
+  const motion = useRef({
+    time: 0,
+    elapsed: 0,
+    heading: 0,
+    bank: 0,
+    prevX: 0,
+    prevY: 0,
+    prevStroke: 0,
+    cursor: 0,
+    sparkMs: 0,
+    sparkN: 0,
+  });
+  const sparks = useMemo(() => makeSparkles(), []);
   const flight = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
@@ -241,14 +311,119 @@ function ExtrudedButterfly({ wingRig }: { wingRig: WingRigId }) {
       disc.scale.set(scale, scale, 1);
     }
 
+    const sparkStart = performance.now();
+    const dx = root.position.x - clock.prevX;
+    const dy = root.position.y - clock.prevY;
+    clock.prevX = root.position.x;
+    clock.prevY = root.position.y;
+    const moving = dx * dx + dy * dy;
+    if (clock.elapsed > 0.05 && moving > 1e-8 && moving < 0.02) {
+      let slot = -1;
+      for (let i = 0; i < TRAIL_COUNT; i += 1) {
+        const j = (clock.cursor + i) % TRAIL_COUNT;
+        if (sparks.life[j] <= 0) {
+          slot = j;
+          clock.cursor = (j + 1) % TRAIL_COUNT;
+          break;
+        }
+      }
+      if (slot >= 0) {
+        const inv = 1 / Math.sqrt(moving);
+        sparks.life[slot] = 0.6 + (slot % 5) * 0.12;
+        sparks.maxLife[slot] = sparks.life[slot];
+        sparks.vx[slot] = (-dx * inv) * 0.15 + ((slot % 7) - 3) * 0.01;
+        sparks.vy[slot] = (-dy * inv) * 0.15 + ((slot % 5) - 2) * 0.01;
+        sparks.size0[slot] = 3 + (slot % 4);
+        sparks.phase[slot] = slot * 0.7;
+        sparks.tint[slot] = slot % 5 === 0 ? 2 : slot % 2;
+        const o = slot * 3;
+        sparks.positions[o] = root.position.x - dx * inv * renderedRadius * 0.35;
+        sparks.positions[o + 1] = root.position.y - dy * inv * renderedRadius * 0.35;
+        sparks.positions[o + 2] = 0;
+      }
+    }
+    const downstroke = flap.current.stroke > clock.prevStroke;
+    clock.prevStroke = flap.current.stroke;
+    const reach = renderedRadius * 0.62 * Math.cos(clock.bank);
+    const cosH = Math.cos(clock.heading);
+    const sinH = Math.sin(clock.heading);
+    const limit = VIEW_HALF * 0.92;
+    const limit2 = limit * limit;
+    let alive = 0;
+    for (let i = 0; i < TRAIL_COUNT; i += 1) {
+      const o = i * 3;
+      if (sparks.life[i] <= 0) {
+        sparks.sizes[i] = 0;
+        sparks.colors[o] = 0;
+        sparks.colors[o + 1] = 0;
+        sparks.colors[o + 2] = 0;
+        continue;
+      }
+      sparks.life[i] -= dt;
+      if (sparks.life[i] <= 0) {
+        sparks.sizes[i] = 0;
+        sparks.colors[o] = 0;
+        sparks.colors[o + 1] = 0;
+        sparks.colors[o + 2] = 0;
+        continue;
+      }
+      sparks.positions[o] += sparks.vx[i] * dt;
+      sparks.positions[o + 1] += sparks.vy[i] * dt;
+      const px = sparks.positions[o];
+      const py = sparks.positions[o + 1];
+      if (px * px + py * py > limit2) {
+        sparks.life[i] = 0;
+        sparks.sizes[i] = 0;
+        continue;
+      }
+      const u = sparks.life[i] / sparks.maxLife[i];
+      const twinkle = 0.6 + 0.4 * Math.sin(clock.elapsed * 11 + sparks.phase[i]);
+      const fade = u * twinkle * 0.55;
+      const tint = sparks.tint[i] * 3;
+      sparks.colors[o] = sparkPalette[tint] * fade;
+      sparks.colors[o + 1] = sparkPalette[tint + 1] * fade;
+      sparks.colors[o + 2] = sparkPalette[tint + 2] * fade;
+      sparks.sizes[i] = sparks.size0[i] * (0.3 + 0.7 * u);
+      alive += 1;
+    }
+    const glint = downstroke ? Math.sin(Math.min(flap.current.stroke, 1) * Math.PI) * 0.7 : 0;
+    for (let g = 0; g < GLINT_COUNT; g += 1) {
+      const i = TRAIL_COUNT + g;
+      const o = i * 3;
+      const side = g === 0 ? -reach : reach;
+      sparks.positions[o] = root.position.x + side * cosH;
+      sparks.positions[o + 1] = root.position.y + bob + side * sinH;
+      sparks.positions[o + 2] = 0.05;
+      const twinkle = 0.75 + 0.25 * Math.sin(clock.elapsed * 20 + g);
+      const fade = glint * twinkle;
+      const tint = g === 0 ? 0 : 3;
+      sparks.colors[o] = sparkPalette[tint] * fade;
+      sparks.colors[o + 1] = sparkPalette[tint + 1] * fade;
+      sparks.colors[o + 2] = sparkPalette[tint + 2] * fade;
+      sparks.sizes[i] = fade > 0 ? 7 : 0;
+      if (fade > 0) alive += 1;
+    }
+    const posAttr = sparks.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const colAttr = sparks.geometry.getAttribute("color") as THREE.BufferAttribute;
+    const sizeAttr = sparks.geometry.getAttribute("aSize") as THREE.BufferAttribute;
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+    sizeAttr.needsUpdate = true;
+    clock.sparkMs += performance.now() - sparkStart;
+    clock.sparkN += 1;
+
     const host = gl.domElement.parentElement;
     if (host && (clock.elapsed === dt || Math.floor(clock.elapsed * 8) !== Math.floor((clock.elapsed - dt) * 8))) {
       host.dataset.heading = String(Math.round((clock.heading * 180) / Math.PI));
       host.dataset.bank = String(Math.round((clock.bank * 180) / Math.PI));
+      host.dataset.sparks = String(alive);
+      host.dataset.sparkMs = (clock.sparkMs / clock.sparkN).toFixed(3);
     }
   });
 
   return (
+    <group>
+      <primitive object={sparks.points} />
     <group ref={flight}>
       {shadowMap ? (
         <mesh ref={shadow} position={[0, -built.radius * 0.2, -0.35]} renderOrder={-1}>
@@ -259,6 +434,7 @@ function ExtrudedButterfly({ wingRig }: { wingRig: WingRigId }) {
       <group ref={body} scale={modelScale} rotation-order="YZX">
         <primitive object={built.object} />
       </group>
+    </group>
     </group>
   );
 }
