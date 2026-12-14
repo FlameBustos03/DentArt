@@ -33,8 +33,11 @@ const VIEW_HALF = CAMERA_Z * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
 const EXTRUDE_DEPTH = 64;
 /** viewBox midpoint. Wings sit on either side; the antennae sit near it. */
 const BODY_X = 854;
-/** Long axis as a fraction of the view height. Leaves room to fly inside the circle. */
-const TARGET_SPAN = 0.92;
+/**
+ * Half the PNG's wingspan. The static mark fills 84% of the circle, so the
+ * open 3D wings use the same radius when the sphere still fits.
+ */
+const PNG_RADIUS = 0.84 * VIEW_HALF;
 const MAX_BANK = (30 * Math.PI) / 180;
 const MAX_HEADING = (35 * Math.PI) / 180;
 
@@ -43,16 +46,27 @@ const MAX_HEADING = (35 * Math.PI) / 180;
  * body banks and yaws. Uses the sphere, not the box: a box grows on the
  * diagonal as soon as it turns, and that is what clipped the canvas before.
  */
+function pixelMargin(cssWidth: number) {
+  return cssWidth > 0 ? (8 / (cssWidth / 2)) * VIEW_HALF : 0.04 * VIEW_HALF;
+}
+
+/** Largest sphere that stays inside the view at full bank and heading. */
+export function maxSafeSphereRadius(cssWidth: number) {
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
+  const margin = pixelMargin(cssWidth);
+  const denom = Math.cos(MAX_BANK) + Math.sin(MAX_BANK) * tanHalf;
+  const heading = 1 + (1 - Math.cos(MAX_HEADING)) * 0.2;
+  return Math.max(0, (VIEW_HALF - margin) / (denom * heading));
+}
+
 export function frameFlight(sphereRadius: number, cssWidth: number) {
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
+  const margin = pixelMargin(cssWidth);
   const nearShift = sphereRadius * Math.sin(MAX_BANK);
-  const headingGrow = sphereRadius * (1 - Math.cos(MAX_HEADING)) * 0.5;
-  const margin = cssWidth > 0 ? (8 / (cssWidth / 2)) * VIEW_HALF : sphereRadius * 0.08;
-  const inflated = sphereRadius + headingGrow + sphereRadius * 0.1 + margin;
   const viewAtNear = (CAMERA_Z - nearShift) * tanHalf;
+  const xy = sphereRadius * Math.cos(MAX_BANK);
   return {
-    maxCenter: Math.max(0, viewAtNear - inflated),
-    inflated,
+    maxCenter: Math.max(0, viewAtNear - xy - margin),
   };
 }
 
@@ -71,9 +85,10 @@ function paintGradient(geometry: THREE.BufferGeometry, fromHinge: boolean) {
   const tip = new THREE.Color(TIP);
   const color = new THREE.Color();
   for (let i = 0; i < pos.count; i += 1) {
-    const t = fromHinge ? Math.hypot(pos.getX(i), pos.getY(i)) / maxD : 0.2;
-    if (t < 0.55) color.copy(root).lerp(mid, t / 0.55);
-    else color.copy(mid).lerp(tip, (t - 0.55) / 0.45);
+    const t = fromHinge ? Math.hypot(pos.getX(i), pos.getY(i)) / maxD : 0.5;
+    if (t < 0.28) color.copy(root).lerp(mid, t / 0.28);
+    else if (t < 0.96) color.copy(mid);
+    else color.copy(mid).lerp(tip, (t - 0.96) / 0.04);
     colors[i * 3] = color.r;
     colors[i * 3 + 1] = color.g;
     colors[i * 3 + 2] = color.b;
@@ -100,13 +115,9 @@ function sphereRadius(object: THREE.Object3D) {
 }
 
 function buildButterfly(svg: { paths: Parameters<typeof SVGLoader.createShapes>[0][] }) {
-  const material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshBasicMaterial({
     color: "#ffffff",
     vertexColors: true,
-    emissive: new THREE.Color(BRAND),
-    emissiveIntensity: 0.12,
-    roughness: 0.45,
-    metalness: 0,
     side: THREE.DoubleSide,
   });
   const model = new THREE.Group();
@@ -161,21 +172,21 @@ function buildButterfly(svg: { paths: Parameters<typeof SVGLoader.createShapes>[
   const bounds = new THREE.Box3().setFromObject(fitted);
   model.position.sub(bounds.getCenter(new THREE.Vector3()));
   const size = bounds.getSize(new THREE.Vector3());
-  fitted.scale.setScalar((VIEW_HALF * TARGET_SPAN) / Math.max(size.x, size.y, 0.001));
+  fitted.scale.setScalar((VIEW_HALF * 0.92) / Math.max(size.x, size.y, 0.001));
   return { object: fitted, wings, radius: sphereRadius(fitted) };
 }
 
 function shadowTexture() {
   const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 128;
+  canvas.width = 64;
+  canvas.height = 64;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const fill = ctx.createRadialGradient(64, 64, 8, 64, 64, 64);
-  fill.addColorStop(0, "rgba(0, 0, 0, 0.55)");
-  fill.addColorStop(1, "rgba(0, 0, 0, 0)");
+  const fill = ctx.createRadialGradient(32, 32, 4, 32, 32, 32);
+  fill.addColorStop(0, "rgba(8, 40, 10, 0.55)");
+  fill.addColorStop(1, "rgba(8, 40, 10, 0)");
   ctx.fillStyle = fill;
-  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillRect(0, 0, 64, 64);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -187,7 +198,9 @@ function ExtrudedButterfly({ wingRig }: { wingRig: WingRigId }) {
   const svg = useLoader(SVGLoader, BUTTERFLY_SRC);
   const built = useMemo(() => buildButterfly(svg), [svg]);
   const rig = WING_RIGS[wingRig];
-  const fit = frameFlight(built.radius, size.width);
+  const renderedRadius = Math.min(PNG_RADIUS, maxSafeSphereRadius(size.width));
+  const modelScale = renderedRadius / Math.max(built.radius, 0.001);
+  const fit = frameFlight(renderedRadius, size.width);
   const shadowMap = useMemo(() => shadowTexture(), []);
   const poseA = useRef<FlightPose>({ x: 0, y: 0, angleFromUp: 0, curvature: 0 });
   const poseB = useRef<FlightPose>({ x: 0, y: 0, angleFromUp: 0, curvature: 0 });
@@ -218,21 +231,20 @@ function ExtrudedButterfly({ wingRig }: { wingRig: WingRigId }) {
     root.position.x = pose.x * fit.maxCenter;
     root.position.y = -pose.y * fit.maxCenter;
     root.position.z = 0;
-    const bob = flap.current.bob * built.radius * 0.07;
+    const bob = flap.current.bob * renderedRadius * 0.07;
     butterfly.position.y = bob;
-    butterfly.rotation.order = "YZX";
     butterfly.rotation.y = clock.bank;
     butterfly.rotation.z = clock.heading;
     const disc = shadow.current;
     if (disc) {
-      const scale = built.radius * 0.85 * (1 - flap.current.bob * 0.35);
+      const scale = renderedRadius * 0.7 * (1 - flap.current.bob * 0.35);
       disc.scale.set(scale, scale, 1);
     }
 
     const host = gl.domElement.parentElement;
-    if (host) {
-      host.dataset.heading = ((clock.heading * 180) / Math.PI).toFixed(2);
-      host.dataset.bank = ((clock.bank * 180) / Math.PI).toFixed(2);
+    if (host && (clock.elapsed === dt || Math.floor(clock.elapsed * 8) !== Math.floor((clock.elapsed - dt) * 8))) {
+      host.dataset.heading = String(Math.round((clock.heading * 180) / Math.PI));
+      host.dataset.bank = String(Math.round((clock.bank * 180) / Math.PI));
     }
   });
 
@@ -240,11 +252,11 @@ function ExtrudedButterfly({ wingRig }: { wingRig: WingRigId }) {
     <group ref={flight}>
       {shadowMap ? (
         <mesh ref={shadow} position={[0, -built.radius * 0.2, -0.35]} renderOrder={-1}>
-          <circleGeometry args={[1, 24]} />
+          <circleGeometry args={[1, 12]} />
           <meshBasicMaterial map={shadowMap} transparent depthWrite={false} />
         </mesh>
       ) : null}
-      <group ref={body}>
+      <group ref={body} scale={modelScale} rotation-order="YZX">
         <primitive object={built.object} />
       </group>
     </group>
@@ -258,7 +270,8 @@ export function ButterflyScene({
   wingRig = "current",
 }: HeroSceneProps & { wingRig?: WingRigId }) {
   void pointerRef;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const dprCap = window.innerWidth >= 1000 ? 1.5 : 2;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, dprCap);
 
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -280,9 +293,6 @@ export function ButterflyScene({
           gl.outputColorSpace = THREE.SRGBColorSpace;
         }}
       >
-        <ambientLight intensity={0.28} />
-        <directionalLight position={[2.4, 3.2, 4.5]} intensity={1.85} />
-        <directionalLight position={[-1.2, 0.4, -3.5]} intensity={1.15} color={TIP} />
         <Suspense fallback={null}>
           <ExtrudedButterfly wingRig={wingRig} />
         </Suspense>

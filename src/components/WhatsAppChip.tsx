@@ -99,7 +99,9 @@ export function WhatsAppChip() {
       className="fixed z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#1B7A45] text-white ring-2 ring-white md:hidden"
       style={{
         left: "max(1rem, env(safe-area-inset-left, 0px))",
-        bottom: "calc(1rem + max(var(--cookie-banner-offset, 0px), env(safe-area-inset-bottom, 0px)))",
+        bottom: "1rem",
+        transform:
+          "translateY(calc(-1 * max(var(--cookie-banner-offset, 0px), env(safe-area-inset-bottom, 0px))))",
       }}
     >
       <MessageCircle className="h-6 w-6" aria-hidden="true" />
