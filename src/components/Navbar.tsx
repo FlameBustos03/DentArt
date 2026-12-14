@@ -120,7 +120,7 @@ export function Navbar({ className }: NavbarProps) {
             )}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex min-w-[12rem] shrink-0 items-center gap-2">
             <SedeSelect id="sede-header" className="hidden min-w-[14.25rem] lg:flex" />
             <a
               href={`tel:${clinicInfo.phoneTel}`}

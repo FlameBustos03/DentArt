@@ -17,15 +17,19 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
-  // optional: a late swap of this italic moves the hero heading ink and
-  // counts as CLS. If the preload misses first paint, the fallback stays.
   display: "optional",
+  adjustFontFallback: false,
+  fallback: ["Dent Art Serif Fallback", "Times New Roman", "Georgia"],
+  preload: true,
 });
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm-sans",
   display: "optional",
+  adjustFontFallback: false,
+  fallback: ["Dent Art Sans Fallback", "Arial", "sans-serif"],
+  preload: true,
 });
 
 export const metadata: Metadata = {

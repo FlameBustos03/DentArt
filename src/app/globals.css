@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Metric-matched fallbacks. next/font preloads the real files, and Chrome still
+   applies them when they arrive, so the fallback box has to match. Tinos and
+   Arimo are the Times/Arial-compatible faces Chrome resolves on this system;
+   Liberation covers the same metrics where those names are missing. */
+@font-face {
+  font-family: "Dent Art Serif Fallback";
+  src: local("Tinos"), local("Times New Roman"), local("Liberation Serif");
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 111%;
+  ascent-override: 97%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Dent Art Serif Fallback";
+  src: local("Tinos Italic"), local("Times New Roman Italic"), local("Liberation Serif Italic");
+  font-style: italic;
+  font-weight: 100 900;
+  size-adjust: 110%;
+  ascent-override: 97%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Dent Art Sans Fallback";
+  src: local("Arimo"), local("Arial"), local("Liberation Sans");
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 103%;
+  ascent-override: 95%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
   --brand-lime: #2ecc71;
@@ -46,7 +81,9 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: var(--header-offset);
+  /* Header is 109px. The focus ring paints 7px outside the control; 117px
+     leaves that ring fully below the bar on Shift+Tab. */
+  scroll-padding-top: calc(var(--header-offset) + 8px);
   /* Mobile FABs are 56px with a 16px gap, plus 8px so the focus ring
      clears the chips. They sit above the cookie banner. */
   scroll-padding-bottom: calc(var(--cookie-banner-offset, 0px) + var(--fab-scroll-clearance, 0px));
