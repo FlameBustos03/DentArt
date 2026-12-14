@@ -152,7 +152,7 @@ export const trustBadges: TrustBadge[] = [
 export const brandMarkAlt = "Dent Art — Atrévete a Sonreír";
 
 export const heroSubhead =
-  "Atención dental cercana y profesional en Poza Rica y Villahermosa. Más de 16 años acompañando sonrisas con estética, prevención y tratamientos personalizados, siempre definidos en consulta.";
+  "Odontología estética y general en Poza Rica y Villahermosa, con más de 16 años de trayectoria. Tu plan se define después de una valoración clínica.";
 
 const claudiaTeamPhoto = {
   src: "/team/dra-claudia-solis.webp",
@@ -332,7 +332,7 @@ export const socialLinks = [
 ] as const;
 
 export const medicalDisclaimer =
-  "La información de este sitio es de carácter general e informativo sobre servicios odontológicos de Dent Art. No sustituye la consulta, diagnóstico ni tratamiento profesional. Los resultados varían según cada paciente. Coberturas de seguros y planes empresariales sujetas a vigencia y condiciones del plan. Ante urgencia dental, contacta al consultorio (+52 782 210 8172) o a servicios de emergencia locales.";
+  "La información de este sitio es de carácter general e informativo sobre los servicios odontológicos de Dent Art. No sustituye la consulta, el diagnóstico ni el tratamiento profesional. Los resultados varían según cada paciente. Las coberturas de seguros y planes empresariales están sujetas a la vigencia y a las condiciones de cada plan o convenio. Ante una urgencia dental, comunícate con el consultorio al +52 782 210 8172 o acude a servicios de urgencias de tu localidad.";
 
 export const mediaOutlets: MediaOutlet[] = [
   { id: "tv", name: "As Seen On TV", caption: "National broadcast features" },
@@ -767,39 +767,53 @@ export const testimonials: Testimonial[] = [
 
 export const faqs: FAQItem[] = [
   {
-    id: "agendar",
+    id: "primera",
     category: "procedures",
-    question: "¿Cómo agendo una cita?",
+    question: "¿Qué pasa en mi primera cita?",
     answer:
-      "Usa el formulario de esta página o escríbenos por WhatsApp al +52 782 210 8172. Indica la sede (Poza Rica o Villahermosa) y el motivo de consulta. Confirmamos horario según disponibilidad.",
-  },
-  {
-    id: "urgencia",
-    category: "procedures",
-    question: "¿Qué hago si es una urgencia?",
-    answer:
-      "Llama o manda WhatsApp al +52 782 210 8172. Valoramos dolor, trauma o una restauración fracturada y te indicamos si puedes acudir a la sede o si conviene un servicio de urgencias hospitalario.",
+      "Platicamos sobre tu motivo de consulta, revisamos tu boca y, si hace falta, pedimos estudios de imagen. Después te explicamos qué encontramos y qué opciones tienes, en lenguaje claro. Tú decides cuándo y cómo avanzar.",
   },
   {
     id: "seguros",
     category: "insurance",
-    question: "¿Aceptan Dentegra o Dentalia?",
+    question: "¿Aceptan seguros dentales?",
     answer:
-      "Sí. Dentegra (incluida odontopediatría) y Dentalia son aseguradoras aceptadas. Las coberturas dependen del plan vigente; pregunta por la tuya al agendar. También revisamos planes empresariales (Home Depot, Liverpool y sector petrolero) según vigencia.",
-  },
-  {
-    id: "laser",
-    category: "procedures",
-    question: "¿El láser dental sustituye el diagnóstico?",
-    answer:
-      "No. El láser es un apoyo al tratamiento cuando está indicado. El blanqueamiento con láser, los rayos X digitales y el láser como apoyo en anestesia se ofrecen en Poza Rica. El diagnóstico y el plan se definen en la exploración clínica.",
+      "Trabajamos con Dentegra (incluye odontopediatría) y Dentalia, y con planes de empresa según convenio vigente. Las prestaciones dependen de tu plan. Al agendar dinos tu aseguradora o empresa y te orientamos sobre requisitos y documentos.",
   },
   {
     id: "horarios",
     category: "procedures",
-    question: "¿Cuál es el horario de las dos sedes?",
+    question: "¿Cuál es el horario y dónde están?",
     answer:
-      "El mismo en Poza Rica y Villahermosa, salvo aviso: lun–vie 10:00–13:00 y 16:00–19:00; sáb 10:00–13:00.",
+      "Lunes a viernes de 10:00 a 13:00 y de 16:00 a 19:00; sábados de 10:00 a 13:00, en las dos sedes. Poza Rica: Cipres #204, Col. Chapultepec. Villahermosa: Ermitaño 9, mz 22, Valle del Jaguar. Teléfono y WhatsApp: +52 782 210 8172.",
+  },
+  {
+    id: "urgencia",
+    category: "procedures",
+    question: "¿Qué hago si tengo una urgencia dental?",
+    answer:
+      "Escríbenos por WhatsApp al +52 782 210 8172 y te respondemos en horario de atención. Si hay sangrado abundante, fiebre, hinchazón que avanza o dificultad para respirar o tragar, acude a un servicio de urgencias.",
+  },
+  {
+    id: "blanqueamiento",
+    category: "procedures",
+    question: "¿El blanqueamiento es para todos?",
+    answer:
+      "No siempre. Antes revisamos el estado de tus encías, tus restauraciones y tu sensibilidad. Si es adecuado para ti, te explicamos el protocolo y los cuidados. El tono que se logra y la sensibilidad cambian de una persona a otra.",
+  },
+  {
+    id: "brackets",
+    category: "procedures",
+    question: "¿Cuánto tiempo dura un tratamiento con brackets?",
+    answer:
+      "Depende de tu diagnóstico, de lo complejo del caso y de tu constancia con citas e higiene. En la valoración te damos un rango estimado y el calendario de controles. No fijamos plazos sin haberte revisado.",
+  },
+  {
+    id: "laser",
+    category: "procedures",
+    question: "¿Para qué se usa el láser?",
+    answer:
+      "En casos seleccionados, el láser puede ayudar como complemento en tratamientos terapéuticos y como apoyo en anestesia, cuando está indicado. No reemplaza el diagnóstico ni tu plan de tratamiento. El blanqueamiento con láser, los rayos X digitales y el láser como apoyo en anestesia están en Poza Rica. En Villahermosa el láser publicado hoy es el terapéutico; la lista completa de esa sede está pendiente de confirmar.",
   },
 ];
 
