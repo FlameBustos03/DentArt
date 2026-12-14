@@ -44,7 +44,7 @@ export function Hero() {
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-lime-500">
             <MapPin className="h-4 w-4" aria-hidden="true" />
-            <span>
+            <span className="min-w-[18rem]">
               {location.city} · {location.addressLines[0]}
             </span>
           </p>
