@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { useClinicLocation } from "@/components/LocationProvider";
 import { LocationSwitch } from "@/components/LocationSwitch";
@@ -9,18 +10,30 @@ import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
 
 export function SedeMap({ location }: { location: ClinicLocation }) {
+  const [loaded, setLoaded] = useState(false);
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(location.mapQuery)}&z=15&hl=es&output=embed`;
 
   return (
     <div className="mt-5">
       <p className="text-sm text-black/70">{location.mapTitle}</p>
-      <div className="sede-map mt-2 h-56 rounded-2xl border border-black/10 bg-mist">
-        <iframe
-          title={location.mapTitle}
-          src={mapSrc}
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
+      <div className="sede-map relative mt-2 h-56 rounded-2xl border border-black/10 bg-mist">
+        {loaded ? (
+          <iframe
+            title={location.mapTitle}
+            src={mapSrc}
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            sandbox="allow-scripts allow-same-origin"
+          />
+        ) : (
+          <button
+            type="button"
+            className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm font-medium text-ink-900"
+            onClick={() => setLoaded(true)}
+          >
+            Cargar mapa de {location.city}
+          </button>
+        )}
       </div>
     </div>
   );

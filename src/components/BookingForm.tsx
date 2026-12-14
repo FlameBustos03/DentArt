@@ -210,7 +210,7 @@ export function BookingForm() {
       `Teléfono: ${form.phone.trim()}`,
       form.email.trim() ? `Correo: ${form.email.trim()}` : "",
       contactLabel ? `Prefiero que me contacten por: ${contactLabel}` : "",
-      form.notes.trim() ? `Notas: ${form.notes.trim()}` : "",
+      "Notas: no van en este enlace. Si hay algo que deba saber el consultorio, lo escribo en el chat.",
       `Consentimiento: ${formatConsentStamp(consentedAt)}`,
       `Versión del aviso: ${PRIVACY_NOTICE_VERSION}`,
       `Datos de salud: ${acceptHealth ? "sí" : "no"}`,
@@ -570,6 +570,10 @@ export function BookingForm() {
                     value={form.notes}
                     onChange={(event) => setForm((prev) => ({ ...prev, notes: event.target.value }))}
                   />
+                  <p className="mt-2 text-sm text-black/70">
+                    Estas notas no se incluyen en el enlace de WhatsApp. Si son datos de salud,
+                    escríbelas en el chat después de abrirlo.
+                  </p>
                 </div>
               </div>
             </div>
