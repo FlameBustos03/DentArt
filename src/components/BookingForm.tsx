@@ -23,6 +23,18 @@ import { Reveal } from "@/components/ui/Reveal";
 import { formatConsentStamp, PRIVACY_NOTICE_VERSION } from "@/lib/privacyNotice";
 import { buildWhatsAppUrl, cn, isValidEmail, isValidPhone } from "@/lib/utils";
 
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) {
+    return null;
+  }
+  return (
+    <p id={id} role="alert" className="mt-2 flex items-start gap-2 text-sm text-red-700">
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>{message}</span>
+    </p>
+  );
+}
+
 const INITIAL_FORM: BookingFormData = {
   treatmentId: "",
   locationId: DEFAULT_LOCATION_ID,
@@ -65,6 +77,7 @@ export function BookingForm() {
   const [privacyTouched, setPrivacyTouched] = useState(false);
   const [healthTouched, setHealthTouched] = useState(false);
   const [consentAttempted, setConsentAttempted] = useState(false);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [noticeFocusNonce, setNoticeFocusNonce] = useState(0);
   const [launchedWhatsappUrl, setLaunchedWhatsappUrl] = useState("");
@@ -193,6 +206,29 @@ export function BookingForm() {
   const consentReady = acceptPrivacy && (!notesFilled || acceptHealth);
   const showPrivacyError = !acceptPrivacy && (privacyTouched || consentAttempted);
   const showHealthError = notesFilled && !acceptHealth && (healthTouched || consentAttempted);
+  const stepThreeErrors = validateStep(3);
+  const fieldError = (key: keyof BookingFieldErrors) =>
+    touched[key] || consentAttempted ? stepThreeErrors[key] : undefined;
+
+  const markTouched = (key: keyof BookingFieldErrors) => {
+    setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  };
+
+  const focusFirstError = (nextErrors: BookingFieldErrors) => {
+    const target =
+      (nextErrors.dateIso && "booking-date") ||
+      (nextErrors.slotId && "booking-slot") ||
+      (nextErrors.fullName && "fullName") ||
+      (nextErrors.phone && "phone") ||
+      (nextErrors.contactPreference && "booking-contact") ||
+      (nextErrors.email && "email") ||
+      (nextErrors.acceptPrivacy && "accept-privacy") ||
+      (nextErrors.acceptHealth && "accept-health") ||
+      "";
+    if (target) {
+      document.getElementById(target)?.focus();
+    }
+  };
 
   const buildBookingMessage = (consentedAt: Date) => {
     const lines = [
@@ -225,6 +261,7 @@ export function BookingForm() {
     const nextErrors = validateStep(3);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0 || !consentReady) {
+      focusFirstError(nextErrors);
       return;
     }
     const url = buildWhatsAppUrl(clinicInfo.whatsappNumber, buildBookingMessage(new Date()));
@@ -243,6 +280,7 @@ export function BookingForm() {
     setPrivacyTouched(false);
     setHealthTouched(false);
     setConsentAttempted(false);
+    setTouched({});
     setNoticeOpen(false);
     setLaunchedWhatsappUrl("");
     setStep(1);
@@ -419,7 +457,18 @@ export function BookingForm() {
 
           {step === 3 ? (
             <div className="mt-6 space-y-6">
-              <fieldset className="min-w-0">
+              <fieldset
+                id="booking-date"
+                tabIndex={-1}
+                className="min-w-0"
+                aria-invalid={fieldError("dateIso") ? true : undefined}
+                aria-describedby={fieldError("dateIso") ? "booking-date-error" : undefined}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    markTouched("dateIso");
+                  }
+                }}
+              >
                 <legend className="type-eyebrow">
                   Fecha
                   <RequiredMark />
@@ -447,14 +496,21 @@ export function BookingForm() {
                     );
                   })}
                 </div>
-                {errors.dateIso ? (
-                  <p role="alert" className="mt-2 text-sm text-red-700">
-                    {errors.dateIso}
-                  </p>
-                ) : null}
+                <FieldError id="booking-date-error" message={fieldError("dateIso")} />
               </fieldset>
 
-              <fieldset className="min-w-0">
+              <fieldset
+                id="booking-slot"
+                tabIndex={-1}
+                className="min-w-0"
+                aria-invalid={fieldError("slotId") ? true : undefined}
+                aria-describedby={fieldError("slotId") ? "booking-slot-error" : undefined}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    markTouched("slotId");
+                  }
+                }}
+              >
                 <legend className="type-eyebrow">
                   Hora preferida
                   <RequiredMark />
@@ -489,11 +545,7 @@ export function BookingForm() {
                     El consultorio confirma la disponibilidad al recibir tu solicitud.
                   </p>
                 )}
-                {errors.slotId ? (
-                  <p role="alert" className="mt-2 text-sm text-red-700">
-                    {errors.slotId}
-                  </p>
-                ) : null}
+                <FieldError id="booking-slot-error" message={fieldError("slotId")} />
               </fieldset>
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -503,10 +555,10 @@ export function BookingForm() {
                   autoComplete="name"
                   requiredMark
                   value={form.fullName}
-                  error={errors.fullName}
+                  error={fieldError("fullName")}
+                  onBlur={() => markTouched("fullName")}
                   onChange={(event) => {
                     setForm((prev) => ({ ...prev, fullName: event.target.value }));
-                    setErrors((prev) => ({ ...prev, fullName: undefined }));
                   }}
                 />
                 <TextField
@@ -515,10 +567,10 @@ export function BookingForm() {
                   type="email"
                   autoComplete="email"
                   value={form.email}
-                  error={errors.email}
+                  error={fieldError("email")}
+                  onBlur={() => markTouched("email")}
                   onChange={(event) => {
                     setForm((prev) => ({ ...prev, email: event.target.value }));
-                    setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
                 />
                 <TextField
@@ -528,13 +580,24 @@ export function BookingForm() {
                   autoComplete="tel"
                   requiredMark
                   value={form.phone}
-                  error={errors.phone}
+                  error={fieldError("phone")}
+                  onBlur={() => markTouched("phone")}
                   onChange={(event) => {
                     setForm((prev) => ({ ...prev, phone: event.target.value }));
-                    setErrors((prev) => ({ ...prev, phone: undefined }));
                   }}
                 />
-                <fieldset className="flex min-w-0 flex-col gap-1.5">
+                <fieldset
+                  id="booking-contact"
+                  tabIndex={-1}
+                  className="flex min-w-0 flex-col gap-1.5"
+                  aria-invalid={fieldError("contactPreference") ? true : undefined}
+                  aria-describedby={fieldError("contactPreference") ? "booking-contact-error" : undefined}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      markTouched("contactPreference");
+                    }
+                  }}
+                >
                   <legend className="type-eyebrow">
                     Cómo te contactamos
                     <RequiredMark />
@@ -562,6 +625,7 @@ export function BookingForm() {
                       </label>
                     ))}
                   </div>
+                  <FieldError id="booking-contact-error" message={fieldError("contactPreference")} />
                 </fieldset>
                 <div className="md:col-span-2">
                   <TextAreaField

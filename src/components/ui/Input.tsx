@@ -1,6 +1,7 @@
 "use client";
 
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function RequiredMark() {
@@ -59,8 +60,9 @@ export function TextField({
         {...props}
       />
       {error ? (
-        <p id={errorId} role="alert" className={`text-sm ${errorClass}`}>
-          {error}
+        <p id={errorId} role="alert" className={`flex items-start gap-2 text-sm ${errorClass}`}>
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       ) : null}
     </div>
@@ -96,8 +98,9 @@ export function TextAreaField({
         {...props}
       />
       {error ? (
-        <p id={errorId} role="alert" className={`text-sm ${errorClass}`}>
-          {error}
+        <p id={errorId} role="alert" className={`flex items-start gap-2 text-sm ${errorClass}`}>
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       ) : null}
     </div>
