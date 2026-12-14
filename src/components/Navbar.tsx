@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BrandLockup } from "@/components/BrandLockup";
+import { SedeSelect } from "@/components/SedeSelect";
+import { NavDisclosure } from "@/components/NavDisclosure";
 import { UtilityBar } from "@/components/UtilityBar";
-import { navLinks } from "@/data/mockData";
 import { Button } from "@/components/ui/Button";
-import { cn, scrollToId } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { bookingHref, clinicInfo, navLinks, serviciosNavItems } from "@/data/mockData";
+import { cn, shouldRestoreFocus } from "@/lib/utils";
 
 export interface NavbarProps {
   className?: string;
@@ -18,6 +23,10 @@ export function Navbar({ className }: NavbarProps) {
   const drawerId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const homeHref = pathname === "/" ? "#main-content" : "/#main-content";
+  const agendarHref = bookingHref(pathname);
 
   useEffect(() => {
     if (!open) {
@@ -64,51 +73,69 @@ export function Navbar({ className }: NavbarProps) {
 
     document.addEventListener("keydown", onKeyDown);
     const menuButton = menuButtonRef.current;
+    const layer = layerRef.current;
 
     return () => {
       window.cancelAnimationFrame(frame);
       document.body.style.overflow = originalOverflow;
       document.removeEventListener("keydown", onKeyDown);
-      menuButton?.focus();
+      if (shouldRestoreFocus(layer)) {
+        menuButton?.focus({ preventScroll: true });
+      }
     };
   }, [open, drawerId]);
 
   return (
-    <header className={cn("sticky top-0 z-40", className)}>
+    <header className={cn("fixed inset-x-0 top-0 z-40", className)}>
       <UtilityBar />
 
       <div className="glass-nav">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <a href="#main-content" className="group min-w-0">
+        <div className="section-x flex h-16 items-center justify-between gap-3">
+          <a href={homeHref} className="group min-w-0 shrink">
             <BrandLockup size="nav" />
           </a>
 
-          <nav aria-label="Principal" className="hidden items-center gap-8 xl:flex">
-            {navLinks.map((link) => (
-              <a
-                key={link.id}
-                href={link.href}
-                className="text-sm tracking-wide text-ink-900 underline-offset-4 transition-colors hover:text-lime-800 hover:underline"
-              >
-                {link.label}
-              </a>
-            ))}
+          <nav aria-label="Principal" className="hidden items-center gap-4 lg:flex">
+            {navLinks.map((link) =>
+              link.id === "servicios" ? (
+                <NavDisclosure
+                  key={link.id}
+                  label={link.label}
+                  href={link.href}
+                  items={serviciosNavItems}
+                />
+              ) : (
+                <Link
+                  key={link.id}
+                  href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  className={cn(
+                    "type-nav underline-offset-4 hover:text-lime-800 motion-safe:hover:underline",
+                    pathname === link.href && "text-lime-800",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ),
+            )}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Button
-              variant="primary"
-              size="sm"
-              className="whitespace-nowrap"
-              onClick={() => scrollToId("booking")}
+          <div className="flex min-w-[12rem] shrink-0 items-center gap-2">
+            <SedeSelect id="sede-header" className="hidden min-w-[14.25rem] lg:flex" />
+            <a
+              href={`tel:${clinicInfo.phoneTel}`}
+              className="hidden min-h-11 min-w-[7.25rem] items-center whitespace-nowrap text-sm font-semibold min-[1200px]:inline-flex"
             >
+              {clinicInfo.phoneDisplay}
+            </a>
+            <ButtonLink href={agendarHref} variant="primary" size="sm" className="min-w-[8.5rem] whitespace-nowrap">
               Agendar cita
-            </Button>
+            </ButtonLink>
             <Button
               ref={menuButtonRef}
               variant="ghost"
               size="sm"
-              className="!px-2.5 xl:hidden"
+              className="!h-11 !w-11 shrink-0 !px-0 lg:hidden"
               aria-expanded={open}
               aria-controls={drawerId}
               onClick={() => setOpen(true)}
@@ -122,7 +149,7 @@ export function Navbar({ className }: NavbarProps) {
 
       <AnimatePresence>
         {open ? (
-          <div className="fixed inset-0 z-50 xl:hidden">
+          <div ref={layerRef} className="fixed inset-0 z-50 lg:hidden">
             <motion.button
               type="button"
               aria-label="Cerrar menú"
@@ -156,28 +183,33 @@ export function Navbar({ className }: NavbarProps) {
                   <span className="sr-only">Cerrar menú</span>
                 </Button>
               </div>
+              <SedeSelect id="sede-menu" className="mb-4" />
               <nav aria-label="Navegación móvil" className="flex flex-col gap-4">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.href}
-                    className="border-b border-black/10 pb-3 font-serif text-2xl text-ink-900"
-                    onClick={() => setOpen(false)}
-                  >
-                    {link.label}
-                  </a>
-                ))}
+                {navLinks.map((link) =>
+                  link.id === "servicios" ? (
+                    <NavDisclosure
+                      key={link.id}
+                      label={link.label}
+                      href={link.href}
+                      items={serviciosNavItems}
+                      variant="mobile"
+                      onNavigate={() => setOpen(false)}
+                    />
+                  ) : (
+                    <Link
+                      key={link.id}
+                      href={link.href}
+                      className="border-b border-black/10 pb-3 font-serif text-2xl text-ink-900"
+                      onClick={() => setOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  ),
+                )}
               </nav>
-              <Button
-                variant="primary"
-                className="mt-6"
-                onClick={() => {
-                  setOpen(false);
-                  scrollToId("booking");
-                }}
-              >
-                Agendar cita
-              </Button>
+              <ButtonLink href={agendarHref} variant="primary" className="mt-6" onClick={() => setOpen(false)}>
+                Agendar
+              </ButtonLink>
             </motion.aside>
           </div>
         ) : null}

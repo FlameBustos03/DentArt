@@ -1,3 +1,5 @@
+import type { StaticImageData } from "next/image";
+
 export interface ImageAsset {
   src: string;
   alt: string;
@@ -90,21 +92,31 @@ export interface ClinicLocation {
   region: string;
   addressLines: string[];
   mapQuery: string;
+  mapTitle: string;
   teamCapacity: string;
+}
+
+export interface ServiceTreatment {
+  name: string;
+  benefit: string;
+  body: string;
 }
 
 export interface ServiceGroup {
   id: string;
   name: string;
   items: string[];
+  treatments?: ServiceTreatment[];
   note?: string;
+  disclaimer?: string;
 }
 
 export interface Insurer {
   id: string;
   name: string;
   caption: string;
-  logoSrc?: string;
+  /** Official lockup (static import). Omit to render the name on a plain tile. */
+  logo?: StaticImageData;
 }
 
 export interface CorporatePlan {
@@ -112,16 +124,23 @@ export interface CorporatePlan {
   name: string;
   note: string;
   variant: "logo" | "badge";
-  logoSrc?: string;
+  /** Official lockup for `variant: "logo"`. Omit to render a dashed placeholder. */
+  logo?: StaticImageData;
+}
+
+export interface TeamMember {
+  name: string;
+  role: string;
+  initials: string;
+  photo?: ImageAsset;
 }
 
 export interface ClinicalTeam {
   locationId: LocationId;
   city: string;
-  summary: string;
-  address: string;
-  unnamedCount: number;
-  unnamedLabel: string;
+  capacity: string;
+  body: string;
+  members: TeamMember[];
 }
 
 export interface LeadClinician {
@@ -129,6 +148,8 @@ export interface LeadClinician {
   eyebrow: string;
   role: string;
   blurb: string[];
+  credentials: string[];
+  cedula: ImageAsset & { number: string };
   photo: ImageAsset;
 }
 
@@ -155,6 +176,8 @@ export interface BookingFieldErrors {
   email?: string;
   phone?: string;
   contactPreference?: string;
+  acceptPrivacy?: string;
+  acceptHealth?: string;
 }
 
 export interface Testimonial {
@@ -256,4 +279,31 @@ export interface ConsultationModeOption {
   label: string;
   description: string;
   durationNote: string;
+}
+
+export type ContactSedePreference = LocationId | "indistinto";
+
+export interface ContactFormData {
+  name: string;
+  phone: string;
+  email: string;
+  sede: ContactSedePreference | "";
+  motivo: string;
+  seguro: string;
+  mensaje: string;
+}
+
+export interface ContactFieldErrors {
+  name?: string;
+  phone?: string;
+  email?: string;
+  sede?: string;
+  motivo?: string;
+  mensaje?: string;
+}
+
+export interface PageCta {
+  label: string;
+  href: string;
+  external?: boolean;
 }

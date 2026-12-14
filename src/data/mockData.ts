@@ -1,3 +1,11 @@
+import {
+  addCalendarDays,
+  calendarWeekdayIndex,
+  clinicCalendar,
+  clinicNoon,
+  CLINIC_TIME_ZONE,
+  pad2,
+} from "@/lib/clinicTime";
 import type {
   BookingDate,
   Certification,
@@ -26,6 +34,13 @@ import type {
   TrustBadge,
   VisualizerCase,
 } from "@/types";
+import {
+  dentaliaLogo,
+  dentegraLogo,
+  homeDepotLogo,
+  liverpoolLogo,
+  sectorPetroleroLogo,
+} from "@/lib/partnerAssets";
 
 export const DEFAULT_LOCATION_ID: LocationId = "poza-rica";
 
@@ -44,7 +59,8 @@ export const locations: ClinicLocation[] = [
     region: "Veracruz",
     addressLines: ["Cipres #204, Col. Chapultepec", "Poza Rica, Veracruz"],
     mapQuery: "Cipres 204 Colonia Chapultepec, Poza Rica, Veracruz, Mexico",
-    teamCapacity: "Equipo de dos doctores",
+    mapTitle: "Mapa: Poza Rica — Dent Art",
+    teamCapacity: "2 unidades dentales · RX individual y panorámico",
   },
   {
     id: "villahermosa",
@@ -52,7 +68,8 @@ export const locations: ClinicLocation[] = [
     region: "Tabasco",
     addressLines: ["Ermitaño 9, mz 22, Valle del Jaguar", "Villahermosa, Tabasco"],
     mapQuery: "Ermitaño 9 manzana 22 Valle del Jaguar, Villahermosa, Tabasco, Mexico",
-    teamCapacity: "Un doctor",
+    mapTitle: "Mapa: Villahermosa — Dent Art",
+    teamCapacity: "1 unidad dental · Láser terapéutico",
   },
 ];
 
@@ -64,7 +81,7 @@ export const clinicInfo: ClinicInfo = {
   name: "Dent Art",
   slogan: "Atrévete a Sonreír",
   tagline: "Atención dental cercana y profesional en Poza Rica y Villahermosa.",
-  phoneDisplay: "782 210 8172",
+  phoneDisplay: "+52 782 210 8172",
   phoneTel: "+527822108172",
   whatsappNumber: "527822108172",
   email: "DentArt@gmail.com",
@@ -76,24 +93,40 @@ export const clinicInfo: ClinicInfo = {
   ],
 };
 
+export const BOOKING_HREF = "/#booking";
+
+export function bookingHref(pathname: string): string {
+  return pathname === "/" ? "#booking" : BOOKING_HREF;
+}
+
 export const navLinks: NavLink[] = [
-  { id: "nosotros", label: "Nosotros", href: "#nosotros" },
-  { id: "servicios", label: "Servicios", href: "#servicios" },
-  { id: "equipo", label: "Equipo", href: "#equipo" },
-  { id: "seguros", label: "Seguros", href: "#seguros" },
-  { id: "sedes", label: "Sedes", href: "#sedes" },
-  { id: "faq", label: "Preguntas", href: "#faq" },
-  { id: "booking", label: "Citas", href: "#booking" },
+  { id: "inicio", label: "Inicio", href: "/" },
+  { id: "nosotros", label: "Nosotros", href: "/nosotros" },
+  { id: "servicios", label: "Servicios", href: "/servicios" },
+  { id: "pacientes", label: "Pacientes", href: "/pacientes" },
+  { id: "seguros", label: "Seguros", href: "/seguros" },
+  { id: "contacto", label: "Contacto", href: "/contacto" },
+];
+
+export const serviciosNavItems: NavLink[] = [
+  { id: "todos", label: "Todos", href: "/servicios" },
+  { id: "estetica", label: "Estética", href: "/servicios#estetica" },
+  { id: "general", label: "General", href: "/servicios#general" },
+  { id: "protesis", label: "Prótesis", href: "/servicios#protesis" },
+  { id: "laser", label: "Láser", href: "/servicios#laser" },
 ];
 
 export const footerSitemap: NavLink[] = [
   { id: "inicio", label: "Inicio", href: "/" },
-  { id: "servicios", label: "Servicios", href: "#servicios" },
-  { id: "equipo", label: "Equipo", href: "#equipo" },
-  { id: "seguros", label: "Seguros", href: "#seguros" },
-  { id: "sedes", label: "Sedes", href: "#sedes" },
-  { id: "faq", label: "FAQ", href: "#faq" },
-  { id: "booking", label: "Agendar", href: "#booking" },
+  { id: "nosotros", label: "Nosotros", href: "/nosotros" },
+  { id: "servicios", label: "Servicios", href: "/servicios" },
+  { id: "pacientes", label: "Pacientes", href: "/pacientes" },
+  { id: "seguros", label: "Seguros", href: "/seguros" },
+  { id: "contacto", label: "Contacto", href: "/contacto" },
+  { id: "booking", label: "Agendar", href: BOOKING_HREF },
+  { id: "poza-rica", label: "Dentista en Poza Rica", href: "/sedes/poza-rica" },
+  { id: "villahermosa", label: "Dentista en Villahermosa", href: "/sedes/villahermosa" },
+  { id: "aviso-privacidad", label: "Aviso de Privacidad", href: "/aviso-de-privacidad" },
 ];
 
 export const testimonialsEyebrow = "Pacientes Dent Art";
@@ -106,6 +139,8 @@ export const testimonialsCtaLabel = "Agendar";
 export const testimonialsDisclaimer =
   "Las opiniones reflejan experiencias individuales y no garantizan resultados. La información del sitio es general y no sustituye la consulta odontológica profesional. Resultados varían según cada paciente.";
 
+export const pageHeroTrustLine = "+16 años · Poza Rica y Villahermosa";
+
 export const trustBadges: TrustBadge[] = [
   {
     id: "trust",
@@ -117,24 +152,48 @@ export const trustBadges: TrustBadge[] = [
 export const brandMarkAlt = "Dent Art — Atrévete a Sonreír";
 
 export const heroSubhead =
-  "Atención dental cercana y profesional en Poza Rica y Villahermosa. Más de 16 años acompañando sonrisas con estética, prevención y tratamientos personalizados, siempre definidos en consulta.";
+  "Odontología estética y general en Poza Rica y Villahermosa, con más de 16 años de trayectoria. Tu plan se define después de una valoración clínica.";
+
+const claudiaTeamPhoto = {
+  src: "/team/dra-claudia-solis.webp",
+  alt: "Dra. Claudia Solís, odontóloga de Dent Art, enfoque en estética dental y diseño de sonrisa.",
+  width: 360,
+  height: 420,
+} as const;
 
 export const clinicalTeams: ClinicalTeam[] = [
   {
-    locationId: "poza-rica" as const,
-    city: "Poza Rica",
-    summary: "2 unidades · 2 doctores · RX individual y panorámico",
-    address: "Cipres #204, Col. Chapultepec",
-    unnamedCount: 2,
-    unnamedLabel: "Doctor",
+    locationId: "poza-rica",
+    city: "Poza Rica, Veracruz",
+    capacity: "2 unidades dentales · RX individual y panorámico",
+    body: "Nuestro consultorio de origen. Además de la Dra. Claudia Solís, en Poza Rica también te atiende la Dra. Arlette Aquino en odontología general, con dos unidades dentales e imagen diagnóstica en sitio cuando hace falta.",
+    members: [
+      {
+        name: "Dra. Claudia Solís",
+        role: "estética dental y diseño de sonrisa",
+        initials: "CS",
+        photo: claudiaTeamPhoto,
+      },
+      {
+        name: "Dra. Arlette Aquino",
+        role: "odontología general",
+        initials: "AA",
+      },
+    ],
   },
   {
-    locationId: "villahermosa" as const,
+    locationId: "villahermosa",
     city: "Villahermosa",
-    summary: "1 unidad · 1 doctor",
-    address: "Ermitaño 9, mz 22, Valle del Jaguar",
-    unnamedCount: 1,
-    unnamedLabel: "Doctor",
+    capacity: "1 unidad dental · Láser terapéutico",
+    body: "Sede reciente. Lista de servicios de Villahermosa: pendiente de confirmar. Hoy publicamos diseño de sonrisa y láser terapéutico.",
+    members: [
+      {
+        name: "Dra. Claudia Solís",
+        role: "estética dental y diseño de sonrisa",
+        initials: "CS",
+        photo: claudiaTeamPhoto,
+      },
+    ],
   },
 ];
 
@@ -154,20 +213,29 @@ export const serviceModalRows = [
 ] as const;
 
 export const leadClinician: LeadClinician = {
-  name: "Dra. Claudia Solis",
+  name: "Dra. Claudia Solís",
   eyebrow: "Quién te atiende",
-  role: "Estética dental y diseño de sonrisa · Dent Art",
+  role: "Cirujana dentista · Estética dental y diseño de sonrisa · Dent Art",
   blurb: [
-    "La Dra. Claudia Solis lidera Dent Art con un enfoque cercano en estética dental y diseño de sonrisa. En cada consulta prioriza escucharte, explicar opciones con claridad y construir un plan realista según tu salud bucal y lo que buscas lograr.",
-    "Con más de 16 años de trayectoria de Dent Art acompañando a familias en Poza Rica y Villahermosa, su práctica combina criterio clínico, prevención y tratamientos personalizados — siempre sin promesas vacías. El objetivo es que te sientas informado, seguro y acompañado en cada paso.",
+    "La Dra. Claudia Solís es egresada de la Facultad de Odontología de la Universidad Veracruzana, Campus Poza Rica–Tuxpan, titulada por CENEVAL con promedio de 9.8. Su formación continua incluye diversos cursos clínicos y dos diplomados: Ortopedia Maxilar y Diseño de Sonrisa. Actualmente está por ingresar a la especialidad de Ortodoncia en la Universidad Juárez Autónoma de Tabasco (UJAT).",
+    "Dirige las dos sedes de Dent Art. En Poza Rica atiende en el consultorio de origen. La sede de Villahermosa abrió hace cerca de un año. La lista completa de servicios de esa sede está pendiente de confirmar.",
     "Si es tu primera visita, espera una conversación sobre tu motivo de consulta, una revisión cuidadosa y recomendaciones claras. Los resultados varían de persona a persona; el plan se define después de la evaluación profesional.",
   ],
-  photo: {
-    src: "/team/dra-claudia-solis.webp",
-    alt: "Dra. Claudia Solis, odontóloga de Dent Art, enfoque en estética dental y diseño de sonrisa.",
-    width: 360,
-    height: 420,
+  credentials: [
+    "Universidad Veracruzana · Campus Poza Rica–Tuxpan",
+    "Titulación CENEVAL · promedio 9.8",
+    "Diplomado en Ortopedia Maxilar",
+    "Diplomado en Diseño de Sonrisa",
+    "Próximo ingreso: Especialidad en Ortodoncia · UJAT",
+  ],
+  cedula: {
+    src: "/team/cedula-claudia-solis.webp",
+    alt: "Cédula profesional electrónica 3820236 de Claudia Gabriela Solís Mezquida, Licenciatura como Cirujano Dentista, Universidad Veracruzana, expedida por la Dirección General de Profesiones de la SEP.",
+    width: 1163,
+    height: 1480,
+    number: "3820236",
   },
+  photo: claudiaTeamPhoto,
 };
 
 export const serviceGroups: ServiceGroup[] = [
@@ -190,7 +258,7 @@ export const serviceGroups: ServiceGroup[] = [
     id: "laser",
     name: "Láser",
     items: ["Terapéutico", "Blanqueamiento", "Anestesia"],
-    note: "El láser no sustituye el diagnóstico clínico.",
+    note: "Solo en Poza Rica: blanqueamiento con láser, rayos X digital y láser como apoyo en anestesia. Láser terapéutico está en Villahermosa. La lista completa de Villahermosa está pendiente de confirmar.",
   },
 ];
 
@@ -198,14 +266,14 @@ export const insurers: Insurer[] = [
   {
     id: "dentegra",
     name: "Dentegra",
-    caption: "Dentegra (incluye odontopediatría)",
-    logoSrc: "/partners/dentegra.png",
+    caption: "Incluye odontopediatría · Pregunta por tu cobertura al agendar.",
+    logo: dentegraLogo,
   },
   {
     id: "dentalia",
     name: "Dentalia",
-    caption: "Dentalia",
-    logoSrc: "/partners/dentalia.png",
+    caption: "Aceptamos Dentalia · Las prestaciones incluidas dependen de tu plan vigente.",
+    logo: dentaliaLogo,
   },
 ];
 
@@ -224,20 +292,21 @@ export const corporatePlans: CorporatePlan[] = [
     name: "Home Depot",
     note: "Home Depot — según convenio vigente",
     variant: "logo",
-    logoSrc: "/partners/home-depot.png",
+    logo: homeDepotLogo,
   },
   {
     id: "liverpool",
     name: "Liverpool",
     note: "Liverpool — según convenio vigente",
     variant: "logo",
-    logoSrc: "/partners/liverpool.png",
+    logo: liverpoolLogo,
   },
   {
     id: "sector-petrolero",
     name: "Sector Petrolero",
     note: "Sector Petrolero — según convenio vigente",
-    variant: "badge",
+    variant: "logo",
+    logo: sectorPetroleroLogo,
   },
 ];
 
@@ -263,7 +332,7 @@ export const socialLinks = [
 ] as const;
 
 export const medicalDisclaimer =
-  "La información de este sitio es de carácter general e informativo sobre servicios odontológicos de Dent Art. No sustituye la consulta, diagnóstico ni tratamiento profesional. Los resultados varían según cada paciente. Coberturas de seguros y planes empresariales sujetas a vigencia y condiciones del plan. Ante urgencia dental, contacta al consultorio o a servicios de emergencia locales.";
+  "La información de este sitio es de carácter general e informativo sobre los servicios odontológicos de Dent Art. No sustituye la consulta, el diagnóstico ni el tratamiento profesional. Los resultados varían según cada paciente. Las coberturas de seguros y planes empresariales están sujetas a la vigencia y a las condiciones de cada plan o convenio. Ante una urgencia dental, comunícate con el consultorio al +52 782 210 8172 o acude a servicios de urgencias de tu localidad.";
 
 export const mediaOutlets: MediaOutlet[] = [
   { id: "tv", name: "As Seen On TV", caption: "National broadcast features" },
@@ -584,44 +653,63 @@ export const consultationModes: ConsultationModeOption[] = [
 const WEEKDAY_SLOT_TIMES = ["10:00", "11:00", "12:00", "16:00", "17:00", "18:00"] as const;
 const SATURDAY_SLOT_TIMES = ["10:00", "11:00", "12:00"] as const;
 
-function buildSlots(seed: number, times: readonly string[], notBeforeHour: number): TimeSlot[] {
-  // Slots that already passed today are dropped, not flagged `available: false`:
-  // the form renders unavailable slots as "Ocupado", which is the wrong story
-  // for a time that has simply gone by.
+function buildSlots(iso: string, times: readonly string[], notBeforeHour: number): TimeSlot[] {
+  // Slots that already passed today (clinic time) are dropped. Every listed
+  // time is a *preferred* time: the clinic confirms real availability by
+  // WhatsApp, so nothing is faked as "Ocupado".
   return times.flatMap((time, index) => {
     if (Number(time.slice(0, 2)) <= notBeforeHour) {
       return [];
     }
-    return [{ id: `slot-${seed}-${index}`, time, available: (seed + index) % 5 !== 0 }];
+    return [{ id: `slot-${iso}-${index}`, time, available: true }];
   });
 }
 
 /** `notBeforeHour` drops slots that already passed when the date is today. */
-function formatBookingDate(date: Date, times: readonly string[], notBeforeHour: number): BookingDate {
-  const iso = date.toISOString().slice(0, 10);
-  const weekday = date.toLocaleDateString("es-MX", { weekday: "short" });
-  const label = date.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
-  const seed = date.getDate() + date.getMonth();
-  return { iso, label, weekday, slots: buildSlots(seed, times, notBeforeHour) };
+function formatBookingDate(
+  year: number,
+  month: number,
+  day: number,
+  times: readonly string[],
+  notBeforeHour: number,
+): BookingDate {
+  const iso = `${year}-${pad2(month)}-${pad2(day)}`;
+  const instant = clinicNoon(year, month, day);
+  const weekday = instant.toLocaleDateString("es-MX", {
+    weekday: "short",
+    timeZone: CLINIC_TIME_ZONE,
+  });
+  const label = instant.toLocaleDateString("es-MX", {
+    day: "numeric",
+    month: "short",
+    timeZone: CLINIC_TIME_ZONE,
+  });
+  return { iso, label, weekday, slots: buildSlots(iso, times, notBeforeHour) };
 }
 
-export function getUpcomingBookingDates(count = 10): BookingDate[] {
+/** Upcoming preferred dates in America/Mexico_City, Sundays skipped. */
+export function getUpcomingBookingDates(count = 10, now: Date = new Date()): BookingDate[] {
   const dates: BookingDate[] = [];
-  const now = new Date();
-  const cursor = new Date(now);
-  cursor.setHours(12, 0, 0, 0);
+  const today = clinicCalendar(now);
+  let offset = 0;
 
-  while (dates.length < count) {
-    const day = cursor.getDay();
-    if (day !== 0) {
-      const times = day === 6 ? SATURDAY_SLOT_TIMES : WEEKDAY_SLOT_TIMES;
-      const isToday = cursor.toDateString() === now.toDateString();
-      const entry = formatBookingDate(new Date(cursor), times, isToday ? now.getHours() : -1);
-      if (entry.slots.some((slot) => slot.available)) {
+  while (dates.length < count && offset < count + 14) {
+    const cursor = addCalendarDays(today.year, today.month, today.day, offset);
+    const weekdayIndex = calendarWeekdayIndex(cursor.year, cursor.month, cursor.day);
+    if (weekdayIndex !== 0) {
+      const times = weekdayIndex === 6 ? SATURDAY_SLOT_TIMES : WEEKDAY_SLOT_TIMES;
+      const entry = formatBookingDate(
+        cursor.year,
+        cursor.month,
+        cursor.day,
+        times,
+        offset === 0 ? today.hour : -1,
+      );
+      if (entry.slots.length > 0) {
         dates.push(entry);
       }
     }
-    cursor.setDate(cursor.getDate() + 1);
+    offset += 1;
   }
 
   return dates;
@@ -679,39 +767,53 @@ export const testimonials: Testimonial[] = [
 
 export const faqs: FAQItem[] = [
   {
-    id: "agendar",
+    id: "primera",
     category: "procedures",
-    question: "¿Cómo agendo una cita?",
+    question: "¿Qué pasa en mi primera cita?",
     answer:
-      "Usa el formulario de esta página o escríbenos por WhatsApp al 782 210 8172. Indica la sede (Poza Rica o Villahermosa) y el motivo de consulta. Confirmamos horario según disponibilidad.",
-  },
-  {
-    id: "urgencia",
-    category: "procedures",
-    question: "¿Qué hago si es una urgencia?",
-    answer:
-      "Llama o manda WhatsApp al 782 210 8172. Valoramos dolor, trauma o una restauración fracturada y te indicamos si puedes acudir a la sede o si conviene un servicio de urgencias hospitalario.",
+      "Platicamos sobre tu motivo de consulta, revisamos tu boca y, si hace falta, pedimos estudios de imagen. Después te explicamos qué encontramos y qué opciones tienes, en lenguaje claro. Tú decides cuándo y cómo avanzar.",
   },
   {
     id: "seguros",
     category: "insurance",
-    question: "¿Aceptan Dentegra o Dentalia?",
+    question: "¿Aceptan seguros dentales?",
     answer:
-      "Sí. Dentegra (incluida odontopediatría) y Dentalia son aseguradoras aceptadas. Las coberturas dependen del plan vigente; pregunta por la tuya al agendar. También revisamos planes empresariales (Home Depot, Liverpool y sector petrolero) según vigencia.",
-  },
-  {
-    id: "laser",
-    category: "procedures",
-    question: "¿El láser dental sustituye el diagnóstico?",
-    answer:
-      "No. El láser terapéutico, de blanqueamiento o de anestesia es un apoyo al tratamiento. El diagnóstico y el plan se definen en la exploración clínica, no por el uso del láser.",
+      "Trabajamos con Dentegra (incluye odontopediatría) y Dentalia, y con planes de empresa según convenio vigente. Las prestaciones dependen de tu plan. Al agendar dinos tu aseguradora o empresa y te orientamos sobre requisitos y documentos.",
   },
   {
     id: "horarios",
     category: "procedures",
-    question: "¿Cuál es el horario de las dos sedes?",
+    question: "¿Cuál es el horario y dónde están?",
     answer:
-      "El mismo en Poza Rica y Villahermosa, salvo aviso: lun–vie 10:00–13:00 y 16:00–19:00; sáb 10:00–13:00.",
+      "Lunes a viernes de 10:00 a 13:00 y de 16:00 a 19:00; sábados de 10:00 a 13:00, en las dos sedes. Poza Rica: Cipres #204, Col. Chapultepec. Villahermosa: Ermitaño 9, mz 22, Valle del Jaguar. Teléfono y WhatsApp: +52 782 210 8172.",
+  },
+  {
+    id: "urgencia",
+    category: "procedures",
+    question: "¿Qué hago si tengo una urgencia dental?",
+    answer:
+      "Escríbenos por WhatsApp al +52 782 210 8172 y te respondemos en horario de atención. Si hay sangrado abundante, fiebre, hinchazón que avanza o dificultad para respirar o tragar, acude a un servicio de urgencias.",
+  },
+  {
+    id: "blanqueamiento",
+    category: "procedures",
+    question: "¿El blanqueamiento es para todos?",
+    answer:
+      "No siempre. Antes revisamos el estado de tus encías, tus restauraciones y tu sensibilidad. Si es adecuado para ti, te explicamos el protocolo y los cuidados. El tono que se logra y la sensibilidad cambian de una persona a otra.",
+  },
+  {
+    id: "brackets",
+    category: "procedures",
+    question: "¿Cuánto tiempo dura un tratamiento con brackets?",
+    answer:
+      "Depende de tu diagnóstico, de lo complejo del caso y de tu constancia con citas e higiene. En la valoración te damos un rango estimado y el calendario de controles. No fijamos plazos sin haberte revisado.",
+  },
+  {
+    id: "laser",
+    category: "procedures",
+    question: "¿Para qué se usa el láser?",
+    answer:
+      "En casos seleccionados, el láser puede ayudar como complemento en tratamientos terapéuticos y como apoyo en anestesia, cuando está indicado. No reemplaza el diagnóstico ni tu plan de tratamiento. El blanqueamiento con láser, los rayos X digitales y el láser como apoyo en anestesia están en Poza Rica. En Villahermosa el láser publicado hoy es el terapéutico; la lista completa de esa sede está pendiente de confirmar.",
   },
 ];
 
