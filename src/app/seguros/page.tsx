@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import { InsurerGrid, PartnerRow } from "@/components/Insurers";
 import { PageHero } from "@/components/PageHero";
 import { PageSection } from "@/components/PageSection";
+import { JsonLd } from "@/components/JsonLd";
 import { segurosCopy } from "@/data/phase3";
+import { buildRouteGraph } from "@/lib/jsonld";
+import { routeMetadata } from "@/lib/routeMetadata";
 
-export const metadata: Metadata = {
-  title: segurosCopy.metaTitle,
-  description: segurosCopy.metaDescription,
-};
+export const metadata = routeMetadata("/seguros");
 
 export default function SegurosPage() {
   return (
     <main id="main-content">
+      <JsonLd data={buildRouteGraph("/seguros")} />
       <PageHero
         eyebrow={segurosCopy.eyebrow}
         title={segurosCopy.h1}

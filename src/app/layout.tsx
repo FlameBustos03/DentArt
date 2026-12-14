@@ -8,8 +8,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { LocationProvider } from "@/components/LocationProvider";
 import { Navbar } from "@/components/Navbar";
 import { WhatsAppChip } from "@/components/WhatsAppChip";
-import { clinicInfo } from "@/data/mockData";
-import { siteUrl } from "@/lib/siteUrl";
+import { ROUTE_META } from "@/data/seoMeta";
+import { buildSitewideGraph } from "@/lib/jsonld";
+import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -24,24 +25,23 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const indexable = process.env.VERCEL_ENV === "production";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: "Dent Art | Atrévete a Sonreír",
-  robots: indexable
-    ? { index: true, follow: true }
-    : { index: false, follow: false },
-  description:
-    "Atención dental cercana y profesional en Poza Rica y Villahermosa. Más de 16 años acompañando sonrisas con estética, prevención y tratamientos personalizados.",
-  keywords: [
-    "Dent Art",
-    "dentista Poza Rica",
-    "dentista Villahermosa",
-    "Atrévete a Sonreír",
-    "Dentegra",
-    "Dentalia",
-  ],
+  metadataBase: new URL(SITE_URL),
+  title: { default: ROUTE_META["/"].title, template: "%s" },
+  description: ROUTE_META["/"].description,
+  alternates: { canonical: "/" },
+  applicationName: "Dent Art",
+  openGraph: {
+    type: "website",
+    locale: "es_MX",
+    siteName: "Dent Art",
+    url: "/",
+    title: ROUTE_META["/"].title,
+    description: ROUTE_META["/"].description,
+    images: [{ url: "/brand/dent-art-lockup.png", width: 1125, height: 422, alt: "Dent Art — Atrévete a Sonreír" }],
+  },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false },
 };
 
 export default function RootLayout({
@@ -52,7 +52,7 @@ export default function RootLayout({
   return (
     <html lang="es-MX" className={`${playfair.variable} ${dmSans.variable}`}>
       <body className="min-h-screen bg-white font-sans text-ink-900">
-        <JsonLd />
+        <JsonLd data={buildSitewideGraph()} />
         <a className="skip-link" href="#main-content">
           Ir al contenido principal
         </a>
@@ -63,10 +63,6 @@ export default function RootLayout({
             <Footer />
             <WhatsAppChip />
             <EmergencyFab />
-            <p className="sr-only">
-              {clinicInfo.name} · {clinicInfo.phoneDisplay}
-            </p>
-            {/* Optional tags belong in ConsentGate category="analytics". None are mounted. */}
             <CookieBanner />
           </LocationProvider>
         </CookieConsentProvider>

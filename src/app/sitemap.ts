@@ -1,20 +1,13 @@
+// src/app/sitemap.ts → /sitemap.xml
+// Only deployed routes may be listed. Gate not-yet-built routes with the flags below (flip when the page returns 200).
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/siteUrl";
+import { ROUTE_PATHS } from "@/data/seoMeta";
+import { absoluteUrl } from "@/lib/siteUrl";
 
-const PUBLIC_PATHS = [
-  "/",
-  "/nosotros",
-  "/servicios",
-  "/pacientes",
-  "/seguros",
-  "/contacto",
-  "/aviso-de-privacidad",
-] as const;
+// /nosotros /servicios /pacientes /seguros /contacto = PR #28 · /aviso-de-privacidad = PR #29/#30 · /sedes/* = new (this spec)
+const NOT_DEPLOYED: string[] = []; // e.g. ["/sedes/poza-rica", "/sedes/villahermosa"] until those pages ship
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
-  return PUBLIC_PATHS.map((path) => ({
-    url: new URL(path, siteUrl).toString(),
-    lastModified,
-  }));
+  // No lastModified: no verified dates, and Google ignores unreliable lastmod.
+  return ROUTE_PATHS.filter((p) => !NOT_DEPLOYED.includes(p)).map((p) => ({ url: absoluteUrl(p) }));
 }

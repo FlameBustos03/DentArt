@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { PageSection } from "@/components/PageSection";
 import { ServiceGroup } from "@/components/ServiceGroup";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { JsonLd } from "@/components/JsonLd";
 import { servicePageGroups, serviciosCopy } from "@/data/phase3";
+import { buildRouteGraph } from "@/lib/jsonld";
+import { routeMetadata } from "@/lib/routeMetadata";
 
-export const metadata: Metadata = {
-  title: serviciosCopy.metaTitle,
-  description: serviciosCopy.metaDescription,
-};
+export const metadata = routeMetadata("/servicios");
 
 const JUMP_ITEMS = [
   { id: "estetica", label: "Estética" },
@@ -28,6 +27,7 @@ const BANDS: Record<string, "a" | "b"> = {
 export default function ServiciosPage() {
   return (
     <main id="main-content">
+      <JsonLd data={buildRouteGraph("/servicios")} />
       <PageHero eyebrow={serviciosCopy.eyebrow} title={serviciosCopy.h1} lead={serviciosCopy.lead} />
 
       <nav

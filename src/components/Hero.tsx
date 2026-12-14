@@ -82,8 +82,9 @@ export function Hero() {
           transition={reducedMotion ? { duration: 0 } : { duration: 0.55 }}
           className="relative z-10 max-w-3xl"
         >
-          <h1 id="hero-heading">
-            <BrandLockup dockRef={dockRef} showLockup={lockupVisible} size="hero" />
+          <BrandLockup dockRef={dockRef} showLockup={lockupVisible} size="hero" />
+          <h1 id="hero-heading" className="mt-4 text-balance font-serif text-4xl leading-tight text-white md:text-5xl">
+            {clinicInfo.slogan}
           </h1>
           <motion.p
             data-hero-exclude

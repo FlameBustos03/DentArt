@@ -5,6 +5,7 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { useClinicLocation } from "@/components/LocationProvider";
 import { LocationSwitch } from "@/components/LocationSwitch";
 import { clinicHoursLabel, clinicInfo, locationsIntro } from "@/data/mockData";
+import { PENDING_MARKERS, SEDES } from "@/data/sedes";
 import type { ClinicLocation } from "@/types";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
@@ -95,10 +96,16 @@ export function Locations() {
                   </div>
                   <h3
                     id={`location-${location.id}`}
-                    className="type-card mt-2 min-w-0 break-words text-ink-900"
+                    className="type-card mt-2 min-w-0 text-balance break-words text-ink-900"
                   >
-                    {location.city}
+                    {SEDES[location.id].name}
                   </h3>
+                  <p className="mt-2 text-sm text-black/70">{PENDING_MARKERS.postalCode}</p>
+                  <p className="mt-2">
+                    <a className="text-link inline-flex min-h-11 items-center text-sm" href={`/sedes/${location.id}`}>
+                      Dentista en {location.city}
+                    </a>
+                  </p>
                   <p className="mt-3 flex items-start gap-2 text-black/75">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-lime-800" aria-hidden="true" />
                     <span>
