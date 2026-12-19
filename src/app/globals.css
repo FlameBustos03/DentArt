@@ -30,8 +30,21 @@
   font-family: "Dent Art Sans Fallback";
   src: local("Arimo"), local("Arial"), local("Liberation Sans");
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 100 500;
   size-adjust: 103%;
+  ascent-override: 95%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+/* Semibold UI used the regular local face, so "ESCRIBIR POR WHATSAPP" stayed
+   wider than DM Sans 600 and the hero button shrank when the webfont arrived.
+   Arimo Bold at 92.8% matches that DM Sans 600 button width. */
+@font-face {
+  font-family: "Dent Art Sans Fallback";
+  src: local("Arimo Bold"), local("Arial Bold"), local("Liberation Sans Bold");
+  font-style: normal;
+  font-weight: 600 900;
+  size-adjust: 92.8%;
   ascent-override: 95%;
   descent-override: 30%;
   line-gap-override: 0%;
