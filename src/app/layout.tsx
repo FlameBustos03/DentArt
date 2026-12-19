@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import { CookieBanner } from "@/components/CookieBanner";
 import { CookieConsentProvider } from "@/components/CookieConsentProvider";
@@ -20,7 +21,10 @@ const playfair = Playfair_Display({
   display: "optional",
   adjustFontFallback: false,
   fallback: ["Dent Art Serif Fallback", "Times New Roman", "Georgia"],
-  preload: true,
+  // Next 15 turns next/font preloads into React float hints that run after
+  // first paint and defeat font-display:optional. The @font-face in the
+  // stylesheet is enough; do not also preload.
+  preload: false,
 });
 
 const dmSans = DM_Sans({
@@ -29,7 +33,7 @@ const dmSans = DM_Sans({
   display: "optional",
   adjustFontFallback: false,
   fallback: ["Dent Art Sans Fallback", "Arial", "sans-serif"],
-  preload: true,
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -51,11 +55,12 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  await headers();
   return (
     <html lang="es-MX" className={`${playfair.variable} ${dmSans.variable}`}>
       <body className="min-h-screen bg-white pt-[109px] font-sans text-ink-900">
