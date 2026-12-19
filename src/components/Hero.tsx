@@ -56,19 +56,24 @@ export function Hero() {
           </h1>
           <p className="mt-5 max-w-[40rem] text-[17px] leading-relaxed text-white/85">{heroSubhead}</p>
           <div className="mt-7 flex flex-col gap-3 max-[480px]:[&_a]:w-full max-[480px]:[&_button]:w-full min-[481px]:flex-row">
-            <Button variant="primary" size="lg" onClick={() => scrollToId("booking")}>
-              Agendar cita
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <Button
+              variant="primary"
+              size="lg"
+              className="min-[481px]:min-w-[12.632rem]"
+              onClick={() => scrollToId("booking")}
+            >
+              <span className="inline-block min-w-[7.507rem] text-center">Agendar cita</span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Button>
             <a
               id="hero-emergency"
               href={whatsappHref}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/50 px-7 text-sm font-semibold uppercase tracking-[0.06em] text-white hover:bg-white/10"
+              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/50 px-7 text-sm font-semibold uppercase tracking-[0.06em] text-white hover:bg-white/10 min-[481px]:min-w-[16.901rem]"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              {SEDES[locationId].whatsappCta}
+              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="inline-block min-w-[11.776rem] text-center">{SEDES[locationId].whatsappCta}</span>
             </a>
           </div>
           <p className="mt-4 max-w-[36rem] text-sm text-white/70">{clinicHoursLabel}</p>
