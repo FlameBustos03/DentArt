@@ -9,17 +9,17 @@ export interface UtilityBarProps {
 
 export function UtilityBar({ className }: UtilityBarProps) {
   return (
-    <div className={cn("h-9 overflow-visible border-b border-black/5 bg-mist", className)}>
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6">
+    <div className={cn("h-11 overflow-visible border-b border-black/5 bg-mist", className)}>
+      <div className="section-x flex h-full max-w-6xl items-center justify-between">
         <a
           href={`tel:${clinicInfo.phoneTel}`}
-          className="inline-flex items-center gap-2 text-sm text-ink-900 transition-colors hover:text-lime-800"
+          className="type-utility inline-flex min-h-11 min-w-0 items-center gap-2 transition-colors hover:text-lime-800"
         >
-          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{clinicInfo.phoneDisplay}</span>
+          <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{clinicInfo.phoneDisplay}</span>
         </a>
 
-        <ul className="flex items-center">
+        <ul className="flex shrink-0 items-center">
           {socialLinks.map((link) => (
             <li key={link.id}>
               <SocialIconLink href={link.href} network={link.id} label={link.label} />

@@ -1,28 +1,41 @@
+import { Reveal } from "@/components/ui/Reveal";
+
 export function About() {
   return (
-    <section id="nosotros" aria-labelledby="about-heading" className="bg-white py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="text-xs uppercase tracking-[0.24em] text-lime-800">Nuestra historia</p>
-        <h2 id="about-heading" className="mt-3 font-serif text-3xl text-ink-900 sm:text-5xl">
-          Nacimos en Poza Rica. Seguimos cerca.
-        </h2>
+    <section id="nosotros" aria-labelledby="about-heading" className="bg-white py-16 text-ink-900 md:py-24">
+      <div className="section-x">
+        <ul className="mb-9 grid gap-3 border-b border-black/10 pb-7 md:grid-cols-3 md:gap-6" aria-label="Confianza">
+          <li className="flex items-center gap-2 text-[15px] font-semibold">Más de 16 años</li>
+          <li className="flex items-center gap-2 text-[15px] font-semibold">Poza Rica y Villahermosa</li>
+          <li className="flex items-center gap-2 text-[15px] font-semibold">Dentegra y Dentalia</li>
+        </ul>
+        <Reveal>
+          <p className="type-eyebrow">Nuestra historia</p>
+          <h2 id="about-heading" className="type-section mt-3">
+            Nacimos en Poza Rica. Seguimos cerca.
+          </h2>
+        </Reveal>
         <div className="mt-6 grid gap-8 lg:grid-cols-2">
-          <p className="max-w-xl text-lg text-black/75">
-            Dent Art nació en Poza Rica. Más de 16 años acompañando sonrisas con estética, prevención
-            y tratamientos personalizados.
-          </p>
-          <div className="space-y-4 text-black/70">
+          <Reveal delay={0.08} className="type-body space-y-4">
             <p>
-              Trabajamos con dos unidades dentales y equipo de rayos X individual y panorámico, para
-              ver con claridad antes de tratar.
+              Dent Art nació en Poza Rica. Más de 16 años acompañando sonrisas con estética,
+              prevención y tratamientos personalizados.
             </p>
             <p>
-              Abrimos sede en Villahermosa para estar más cerca de quienes ya confiaban en nosotros.
-              En ambas clínicas el trato es el mismo: explicación honesta, plan a tu medida y
-              atención cercana.
+              Trabajamos con equipo de vanguardia: dos unidades dentales, rayos X individual y
+              panorámico, y láser terapéutico, para ver con claridad antes de tratar.
             </p>
-            <p>La confianza se construye consulta a consulta.</p>
-          </div>
+          </Reveal>
+          <Reveal delay={0.16} className="type-body space-y-4">
+            <p>
+              Hace un año abrimos sede en Villahermosa para estar más cerca de quienes ya confiaban
+              en nosotros. En ambas clínicas el trato es el mismo: explicación honesta, plan a tu
+              medida y atención cercana.
+            </p>
+            <p className="font-serif text-lg text-ink-900">
+              La confianza se construye consulta a consulta.
+            </p>
+          </Reveal>
         </div>
       </div>
     </section>
