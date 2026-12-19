@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import * as THREE from "three";
@@ -446,17 +446,6 @@ function ExtrudedButterfly({ wingRig }: { wingRig: WingRigId }) {
   );
 }
 
-/** Desktop may start at 2x, but never drops below 1.5 when the frame budget slips. */
-function FloorDpr({ floor }: { floor: number }) {
-  const current = useThree((state) => state.performance.current);
-  const initialDpr = useThree((state) => state.viewport.initialDpr);
-  const setDpr = useThree((state) => state.setDpr);
-  useEffect(() => {
-    setDpr(Math.min(initialDpr, Math.max(floor, current * initialDpr)));
-  }, [current, floor, initialDpr, setDpr]);
-  return null;
-}
-
 export function ButterflyScene({
   pointerRef,
   visible,
@@ -465,9 +454,10 @@ export function ButterflyScene({
 }: HeroSceneProps & { wingRig?: WingRigId }) {
   void pointerRef;
   const desktop = window.innerWidth >= 1000;
-  // Phones cap at 1.5 so DPR3 does not render a 2x buffer. Desktop may use 2x
-  // and MSAA; FloorDpr keeps it from falling through 1.5 into a stair-stepped 1x.
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, desktop ? 2 : 1.5);
+  // Phones go back to 2x with MSAA: 1.5x without it stair-stepped the wings,
+  // and 390 DPR3 still holds 60fps. Desktop stays at 1.5x with MSAA; 2x plus
+  // MSAA dropped SwiftShader to the low 40s.
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, desktop ? 1.5 : 2);
 
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -476,7 +466,7 @@ export function ButterflyScene({
         frameloop={visible && awake ? "always" : "demand"}
         style={{ display: "block", width: "100%", height: "100%" }}
         gl={{
-          antialias: desktop,
+          antialias: true,
           alpha: true,
           powerPreference: "high-performance",
           stencil: false,
@@ -490,7 +480,6 @@ export function ButterflyScene({
         }}
       >
         <Suspense fallback={null}>
-          {desktop ? <FloorDpr floor={1.5} /> : null}
           <directionalLight position={[0.15, 0.45, 5]} intensity={Math.PI * 1.28} />
           <directionalLight position={[-2.6, 0.2, -3.6]} intensity={0.45} color={BRAND} />
           <ExtrudedButterfly wingRig={wingRig} />
