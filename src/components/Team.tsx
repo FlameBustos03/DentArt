@@ -48,11 +48,8 @@ export function ClinicianProfile() {
               sizes="360px"
             />
           </div>
-          <a
-            href={leadClinician.cedula.src}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 flex max-w-[360px] items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 py-3 transition-colors hover:border-lime-800/40"
+          <div
+            className="mt-4 flex max-w-[360px] items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 py-3"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mist text-lime-800">
               <FileCheck2 className="h-5 w-5" aria-hidden="true" />
@@ -61,9 +58,9 @@ export function ClinicianProfile() {
               <span className="block text-sm font-medium text-ink-900">
                 Cédula profesional {leadClinician.cedula.number}
               </span>
-              <span className="type-caption block">Cirujano Dentista · SEP — ver documento</span>
+              <span className="type-caption block">Cirujano Dentista · SEP</span>
             </span>
-          </a>
+          </div>
         </Reveal>
         <Reveal delay={0.1} className="min-w-0">
           <p className="type-eyebrow">{leadClinician.eyebrow}</p>

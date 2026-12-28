@@ -194,10 +194,6 @@ export const leadClinician: LeadClinician = {
     "Próximo ingreso: Especialidad en Ortodoncia · UJAT",
   ],
   cedula: {
-    src: "/team/cedula-claudia-solis.webp",
-    alt: "Cédula profesional electrónica 3820236 de Claudia Gabriela Solís Mezquida, Licenciatura como Cirujano Dentista, Universidad Veracruzana, expedida por la Dirección General de Profesiones de la SEP.",
-    width: 1163,
-    height: 1480,
     number: "3820236",
   },
   photo: claudiaTeamPhoto,
