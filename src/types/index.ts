@@ -149,7 +149,7 @@ export interface LeadClinician {
   role: string;
   blurb: string[];
   credentials: string[];
-  cedula: ImageAsset & { number: string };
+  cedula: { number: string };
   photo: ImageAsset;
 }
 
