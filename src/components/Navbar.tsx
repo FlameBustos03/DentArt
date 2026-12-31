@@ -90,12 +90,12 @@ export function Navbar({ className }: NavbarProps) {
       <UtilityBar />
 
       <div className="glass-nav">
-        <div className="section-x flex h-16 items-center justify-between gap-3">
+        <div className="header-x flex h-16 items-center justify-between gap-4 min-[1200px]:gap-6 xl:gap-8">
           <a href={homeHref} className="group min-w-0 shrink">
             <BrandLockup size="nav" />
           </a>
 
-          <nav aria-label="Principal" className="hidden items-center gap-4 lg:flex">
+          <nav aria-label="Principal" className="hidden items-center gap-4 lg:flex min-[1200px]:gap-5 xl:gap-7">
             {navLinks.map((link) =>
               link.id === "servicios" ? (
                 <NavDisclosure
@@ -120,7 +120,7 @@ export function Navbar({ className }: NavbarProps) {
             )}
           </nav>
 
-          <div className="flex min-w-[12rem] shrink-0 items-center gap-2">
+          <div className="flex min-w-[12rem] shrink-0 items-center gap-2 min-[1200px]:gap-3 xl:gap-4">
             <SedeSelect id="sede-header" className="hidden min-w-[14.25rem] lg:flex" />
             <a
               href={`tel:${clinicInfo.phoneTel}`}
