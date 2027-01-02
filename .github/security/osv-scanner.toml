@@ -1,0 +1,43 @@
+# Applies only to .github/security/requirements-semgrep.txt in the PR dependency check.
+
+# mcp 1.29.0
+[[IgnoredVulns]]
+id = "GHSA-5h93-6whr-6q8j"
+ignoreUntil = 2027-02-15
+reason = "Transitive dependency of Semgrep 1.190.0 used only in CI (.github/security/requirements-semgrep.txt); fix requires semgrep release with mcp>=1.30.0 and wcmatch>=13; remove when Dependabot bumps semgrep"
+
+# mcp 1.29.0
+[[IgnoredVulns]]
+id = "GHSA-84m7-p3x7-pcfv"
+ignoreUntil = 2027-02-15
+reason = "Transitive dependency of Semgrep 1.190.0 used only in CI (.github/security/requirements-semgrep.txt); fix requires semgrep release with mcp>=1.30.0 and wcmatch>=13; remove when Dependabot bumps semgrep"
+
+# mcp 1.29.0
+[[IgnoredVulns]]
+id = "GHSA-qx49-fqc8-xw99"
+ignoreUntil = 2027-02-15
+reason = "Transitive dependency of Semgrep 1.190.0 used only in CI (.github/security/requirements-semgrep.txt); fix requires semgrep release with mcp>=1.30.0 and wcmatch>=13; remove when Dependabot bumps semgrep"
+
+# mcp 1.29.0
+[[IgnoredVulns]]
+id = "GHSA-rwrf-2pqf-9j8j"
+ignoreUntil = 2027-02-15
+reason = "Transitive dependency of Semgrep 1.190.0 used only in CI (.github/security/requirements-semgrep.txt); fix requires semgrep release with mcp>=1.30.0 and wcmatch>=13; remove when Dependabot bumps semgrep"
+
+# mcp 1.29.0
+[[IgnoredVulns]]
+id = "GHSA-w4fh-qvv9-3v23"
+ignoreUntil = 2027-02-15
+reason = "Transitive dependency of Semgrep 1.190.0 used only in CI (.github/security/requirements-semgrep.txt); fix requires semgrep release with mcp>=1.30.0 and wcmatch>=13; remove when Dependabot bumps semgrep"
+
+# wcmatch 8.5.2
+[[IgnoredVulns]]
+id = "GHSA-53pm-wgxf-c6qf"
+ignoreUntil = 2027-02-15
+reason = "Transitive dependency of Semgrep 1.190.0 used only in CI (.github/security/requirements-semgrep.txt); fix requires semgrep release with mcp>=1.30.0 and wcmatch>=13; remove when Dependabot bumps semgrep"
+
+# wcmatch 8.5.2
+[[IgnoredVulns]]
+id = "GHSA-5fhc-4v76-7q52"
+ignoreUntil = 2027-02-15
+reason = "Transitive dependency of Semgrep 1.190.0 used only in CI (.github/security/requirements-semgrep.txt); fix requires semgrep release with mcp>=1.30.0 and wcmatch>=13; remove when Dependabot bumps semgrep"

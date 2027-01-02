@@ -8,6 +8,8 @@ import tempfile
 from pathlib import Path
 
 MANIFESTS = {"package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock"}
+SEMGREP_LOCKFILE = ".github/security/requirements-semgrep.txt"
+SEMGREP_OSV_CONFIG = ".github/security/osv-scanner.toml"
 
 
 def manifests(root):
@@ -22,8 +24,16 @@ def manifests(root):
     return sorted(result)
 
 
-def scan(root, report):
-    files = manifests(root)
+def scan(root, report, config=None, files=None):
+    if files is None:
+        files = manifests(root)
+        if config is not None and SEMGREP_LOCKFILE in files:
+            # Apply temporary exceptions only to the Semgrep CI lockfile.
+            others = [name for name in files if name != SEMGREP_LOCKFILE]
+            return (
+                scan(root, report.with_name(report.stem + "-semgrep.json"), config, [SEMGREP_LOCKFILE])
+                + scan(root, report, files=others)
+            )
     if not files:
         return []
     command = ["scan", "source", "--format", "json", "--verbosity", "error",
@@ -32,6 +42,8 @@ def scan(root, report):
         kind = "requirements.txt" if Path(name).name.startswith("requirements") else None
         spec = f"{kind}:{root / name}" if kind else str(root / name)
         command.extend(["--lockfile", spec])
+    if config is not None:
+        command.extend(["--config", str(config)])
     process = subprocess.run(["osv-scanner", *command], cwd=root, check=False, shell=False)
     if process.returncode not in (0, 1):
         raise SystemExit(f"OSV-Scanner failed with exit code {process.returncode}")
@@ -96,8 +108,26 @@ def main():
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(source.read_bytes())
 
-        current = scan(head_root, temp / "current.json")
-        previous = scan(base_root, temp / "previous.json")
+        # Keep scanner configuration outside the manifest snapshots.
+        base_config = None
+        config_entry = subprocess.check_output(
+            ["git", "ls-tree", base, "--", SEMGREP_OSV_CONFIG], cwd=root, text=True
+        ).split()
+        if config_entry and config_entry[0] in ("100644", "100755"):
+            base_config = temp / "base-osv-scanner.toml"
+            base_config.write_bytes(subprocess.check_output(
+                ["git", "show", f"{base}:{SEMGREP_OSV_CONFIG}"], cwd=root
+            ))
+
+        head_config = None
+        source_config = root / SEMGREP_OSV_CONFIG
+        if (SEMGREP_OSV_CONFIG in tracked_head and source_config.is_file()
+                and not source_config.is_symlink()):
+            head_config = temp / "head-osv-scanner.toml"
+            head_config.write_bytes(source_config.read_bytes())
+
+        current = scan(head_root, temp / "current.json", head_config)
+        previous = scan(base_root, temp / "previous.json", base_config)
 
     previous_keys = {key(f) for f in previous}
     introduced = [f for f in current if key(f) not in previous_keys]
