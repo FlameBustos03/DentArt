@@ -1,0 +1,19 @@
+# Install once per clone: pre-commit install
+# Pre-commit builds the official Gitleaks hook with Go.
+# To use an existing installation of Gitleaks 8.30.1, change the hook id to gitleaks-system.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        args: [--config, .gitleaks.toml]
+
+  - repo: local
+    hooks:
+      - id: tracked-environment-files
+        name: Reject tracked environment files
+        entry: bash .github/scripts/check-env-files.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
