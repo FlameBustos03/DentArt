@@ -26,13 +26,13 @@ def scan(root, report):
     files = manifests(root)
     if not files:
         return []
-    command = ["osv-scanner", "scan", "source", "--format", "json", "--verbosity", "error",
+    command = ["scan", "source", "--format", "json", "--verbosity", "error",
                "--output-file", str(report)]
     for name in files:
         kind = "requirements.txt" if Path(name).name.startswith("requirements") else None
         spec = f"{kind}:{root / name}" if kind else str(root / name)
         command.extend(["--lockfile", spec])
-    process = subprocess.run(command, cwd=root, check=False)
+    process = subprocess.run(["osv-scanner", *command], cwd=root, check=False, shell=False)
     if process.returncode not in (0, 1):
         raise SystemExit(f"OSV-Scanner failed with exit code {process.returncode}")
     data = json.loads(Path(report).read_text())
