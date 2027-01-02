@@ -10,6 +10,7 @@ export function EmergencySection() {
   return (
     <section
       id="emergency"
+      tabIndex={-1}
       aria-labelledby="emergency-heading"
       className="border-y border-lime-500/25 bg-ink-800 py-16 text-white"
     >
