@@ -61,12 +61,11 @@ jobs:
 
       - name: Install Semgrep and pinned local rules
         env:
-          SEMGREP_VERSION: 1.190.0
           RULES_SHA: 58d30412abfcfc47500ad2c6ffd5915741b18916
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/semgrep-venv"
-          "$RUNNER_TEMP/semgrep-venv/bin/pip" install --quiet "semgrep==$SEMGREP_VERSION"
+          "$RUNNER_TEMP/semgrep-venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r .github/security/requirements-semgrep.txt
           echo "$RUNNER_TEMP/semgrep-venv/bin" >> "$GITHUB_PATH"
           rules="$RUNNER_TEMP/semgrep-rules"
           git init --quiet "$rules"
