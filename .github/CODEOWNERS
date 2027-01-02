@@ -1,0 +1,6 @@
+# Security workflows, scanner configurations, and rules
+/.github/** @FlameBustos03
+/.gitleaks.toml @FlameBustos03
+/.gitleaksignore @FlameBustos03
+.semgrepignore @FlameBustos03
+osv-scanner.toml @FlameBustos03
