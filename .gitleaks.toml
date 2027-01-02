@@ -1,0 +1,13 @@
+title = "Secret scanning"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "hardcoded-flask-secret-fallback"
+description = "Hardcoded Flask SECRET_KEY or literal fallback"
+regex = '''(?i)(?:SECRET_KEY["']?\]?|secret_key)\s*=\s*(?:os\.(?:environ\.get|getenv)\s*\(\s*["']SECRET_KEY["']\s*,\s*|\s*)["'][^"'\s]{4,}["']'''
+
+[[rules]]
+id = "client-side-finnhub-key"
+description = "Finnhub key exposed through a public frontend environment variable"
+regex = '''(?:process\.env|import\.meta\.env)\.(?:REACT_APP|VITE|NEXT_PUBLIC)_FINNHUB[A-Z_]*'''

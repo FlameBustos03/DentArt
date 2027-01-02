@@ -1,0 +1,92 @@
+name: PR Security Review Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-security-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  dependencies:
+    name: Dependency review (OSV-Scanner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install OSV-Scanner
+        env:
+          OSV_VERSION: 2.8.1
+          OSV_SHA256: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/osv-bin"
+          binary="$RUNNER_TEMP/osv-bin/osv-scanner"
+          curl --fail --silent --show-error --location "https://github.com/google/osv-scanner/releases/download/v$OSV_VERSION/osv-scanner_linux_amd64" --output "$binary"
+          echo "$OSV_SHA256  $binary" | sha256sum --check --strict
+          chmod +x "$binary"
+          echo "$RUNNER_TEMP/osv-bin" >> "$GITHUB_PATH"
+
+      - name: Check for newly introduced dependency vulnerabilities
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 .github/scripts/pr-dependency-check.py "$BASE_SHA"
+
+  static-analysis:
+    name: Static analysis (Semgrep OSS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SEMGREP_SEND_METRICS: "off"
+      SEMGREP_ENABLE_VERSION_CHECK: "0"
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Semgrep and pinned local rules
+        env:
+          RULES_SHA: 58d30412abfcfc47500ad2c6ffd5915741b18916
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/semgrep-venv"
+          "$RUNNER_TEMP/semgrep-venv/bin/pip" install --quiet --require-hashes --only-binary=:all: -r .github/security/requirements-semgrep.txt
+          echo "$RUNNER_TEMP/semgrep-venv/bin" >> "$GITHUB_PATH"
+          rules="$RUNNER_TEMP/semgrep-rules"
+          git init --quiet "$rules"
+          git -C "$rules" remote add origin https://github.com/semgrep/semgrep-rules.git
+          git -C "$rules" sparse-checkout init --cone
+          git -C "$rules" sparse-checkout set javascript/lang/security javascript/express/security javascript/browser/security javascript/node-crypto/security javascript/jsonwebtoken/security typescript/lang/security typescript/react/security yaml/github-actions/security
+          git -C "$rules" fetch --quiet --depth 1 --filter=blob:none origin "$RULES_SHA"
+          git -C "$rules" checkout --quiet --detach FETCH_HEAD
+
+      - name: Check for newly introduced security findings
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          configs=("--config" "$RUNNER_TEMP/semgrep-rules/javascript/lang/security")
+          configs+=("--config" "$RUNNER_TEMP/semgrep-rules/javascript/express/security")
+          configs+=("--config" "$RUNNER_TEMP/semgrep-rules/javascript/browser/security")
+          configs+=("--config" "$RUNNER_TEMP/semgrep-rules/javascript/node-crypto/security")
+          configs+=("--config" "$RUNNER_TEMP/semgrep-rules/javascript/jsonwebtoken/security")
+          configs+=("--config" "$RUNNER_TEMP/semgrep-rules/typescript/lang/security")
+          configs+=("--config" "$RUNNER_TEMP/semgrep-rules/typescript/react/security")
+          configs+=("--config" "$RUNNER_TEMP/semgrep-rules/yaml/github-actions/security")
+
+          semgrep scan "${configs[@]}" --config .github/security/custom-rules.yml --baseline-commit "$BASE_SHA" --metrics=off --disable-version-check --error --exclude node_modules --exclude .next --exclude dist --exclude build --exclude __pycache__ .
